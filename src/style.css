@@ -13,21 +13,21 @@ body {
 
 .counter {
   display: flex;
-  flex-direction: center;
+  flex-direction: column;
   align-items: center;
-  width: 240px;
-  height: 240px;
+  justify-content: center;
+  width: min(65vw, 45vh, 280px);
+  aspect-ratio: 1;
   margin: 24px auto;
   border: 12px solid #14532d;
   border-radius: 50%;
   background: white;
   color: inherit;
   touch-action: manipulation;
-
 }
 
 .count {
-  font-size: 72px;
+  font-size: clamp(48px, 18vw, 80px);
   font-weight: bold;
 }
 
@@ -38,6 +38,8 @@ body {
 .screen {
   padding: 20px;
   padding-bottom: 80px;
+  max-width: 600px;
+  margin: 0 auto;
 }
 .prayers {
   list-style:none;
