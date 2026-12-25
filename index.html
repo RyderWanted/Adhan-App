@@ -8,7 +8,7 @@
   </head>
   <body>
     <div id="app">
-      <main class="today">
+      <main class="screen" id="today">
         <h1>Today</h1>
         <section class="countdown">
           <p class="label">Next Prayer</p>
@@ -23,12 +23,30 @@
           <li class="prayer"><span>Isha</span><span>20:00</span></li>
         </ul>
       </main>
+      <main class="screen" id="quran" hidden>
+        <h1>Dhikr</h1>
+      </main>
+      <main class="screen" id="qibla" hidden>
+        <h1>Qibla</h1>
+      </main>
+      <main class="screen" id="dhikr" hidden>
+        <h1>Dhikr</h1>
+          <p class="dhikr-name">SubhanAllah</p>
+          <button class="counter" type="button">
+            <span class="count">0</span>
+            <span class="goal">of 33</span>
+          </button>
+          <button class="reset" type="button">Reset</button>
+      </main>
+      <main class="screen" id="tracker" hidden>
+        <h1>Tracker</h1>
+      </main>
       <nav class="tabs">
-        <a href="#" class="active">Today</a>
-        <a href="#">Qur'an</a>
-        <a href="#">Qibla</a>
-        <a href="#">Dhikr</a>
-        <a href="#">Tracker</a>
+        <a href="#today" class="active">Today</a>
+        <a href="#quran">Qur'an</a>
+        <a href="#qibla">Qibla</a>
+        <a href="#dhikr">Dhikr</a>
+        <a href="#tracker">Tracker</a>
       </nav>
     </div>
     <script type="module" src="/src/main.js"></script>

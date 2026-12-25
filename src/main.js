@@ -59,3 +59,18 @@ rows.forEach((row, i) => {
 }
 getCurrentTimeInMinutes()
 setInterval(getCurrentTimeInMinutes, 1000) // Update every second
+
+const tabs = document.querySelectorAll('.tabs a')
+const screens = document.querySelectorAll('.screen')
+
+function showScreen(id) {
+    screens.forEach((screen) => {screen.hidden = screen.id !== id })
+    tabs.forEach((tab) => tab.classList.toggle('active', tab.hash === '#' + id))
+}
+
+tabs.forEach((tab) => {
+    tab.addEventListener('click', (event) => {
+        event.preventDefault()
+        showScreen(tab.hash.slice(1))
+    })
+})
