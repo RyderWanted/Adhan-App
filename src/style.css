@@ -5,11 +5,15 @@ body {
 
 .today {
   padding: 20px;
+  padding-bottom: 80px;
 }
 .prayers {
   list-style:none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .prayer {
@@ -35,6 +39,11 @@ body {
 .countdown h2,
 .countdown p {
   margin: 0;
+}
+
+.countdown .label {
+  font-size: 14px;
+  opacity: 0.8;
 }
 
 .countdown .time-left {
