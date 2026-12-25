@@ -74,3 +74,42 @@ tabs.forEach((tab) => {
         showScreen(tab.hash.slice(1))
     })
 })
+
+const dhikrs = [
+  { name: 'SubhanAllah', goal: 33 },
+  { name: 'Alhamdulillah', goal: 33 },
+  { name: 'Allahu Akbar', goal: 34 },
+]
+
+// Read the saved numbers (0 the first time)
+let step = Number(localStorage.getItem('dhikr-step'))
+let count = Number(localStorage.getItem('dhikr-count'))
+
+function showDhikr() {
+  document.querySelector('.dhikr-name').textContent = dhikrs[step].name
+  document.querySelector('.count').textContent = count
+  document.querySelector('.goal').textContent = `of ${dhikrs[step].goal}`
+
+  // Save the numbers
+  localStorage.setItem('dhikr-step', step)
+  localStorage.setItem('dhikr-count', count)
+}
+
+// Tapping the circle
+document.querySelector('.counter').addEventListener('click', () => {
+  count = count + 1
+  if (count === dhikrs[step].goal) {
+    step = (step + 1) % dhikrs.length
+    count = 0
+  }
+  showDhikr()
+})
+
+// Tapping Reset
+document.querySelector('.reset').addEventListener('click', () => {
+  step = 0
+  count = 0
+  showDhikr()
+})
+
+showDhikr()
