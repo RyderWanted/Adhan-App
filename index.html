@@ -4,10 +4,33 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>adhan-app</title>
+    <title>Adhan App</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <main class="today">
+        <h1>Today</h1>
+        <section class="countdown">
+          <p class="label">Next Prayer</p>
+            <h2>Dhuhr</h2>
+          <p class="time-left">in 1h 24m</p>
+        </section>
+        <ul class="prayers">
+          <li class="prayer"><span>Fajr</span><span>5:15</span></li>
+          <li class="prayer next"><span>Dhuhr</span><span>12:00</span></li>
+          <li class="prayer"><span>Asr</span><span>15:30</span></li>
+          <li class="prayer"><span>Maghrib</span><span>18:45</span></li>
+          <li class="prayer"><span>Isha</span><span>20:00</span></li>
+        </ul>
+      </main>
+      <nav class="tabs">
+        <a href="#" class="active">Today</a>
+        <a href="#">Qur'an</a>
+        <a href="#">Qibla</a>
+        <a href="#">Dhikr</a>
+        <a href="#">Tracker</a>
+      </nav>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
