@@ -356,7 +356,7 @@ window.addEventListener('deviceorientationabsolute', (event) => {
 
 // Qur'an: a list of surahs, and tapping one opens it.
 
-const SurahList = document.querySelector('#surah-list')
+const surahList = document.querySelector('#surah-list')
 const surahReader = document.querySelector('#surah-reader')
 const surahVerses = document.querySelector('#surah-verses')
 const bismillah = quranData[0].verses[0].text
@@ -384,7 +384,7 @@ function openSurah(surah, ayah = 1) {
     // \u06DD is the ayah circle, and 'ar-EG' writes the number in Arabic
 
     const ayahs = surah.verses.map((verse) =>
-    make('p', 'ayah', `${forFont(verse.text)} \u06DD${verse.id.toLocalString('ar-EG')}`)
+    make('p', 'ayah', `${forFont(verse.text)} \u06DD${verse.id.toLocaleString('ar-EG')}`)
 )
 surahVerses.replaceChildren(...ayahs)
 
