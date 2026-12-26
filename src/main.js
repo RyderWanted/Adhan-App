@@ -362,14 +362,29 @@ const surahVerses = document.querySelector('#surah-verses')
 const bismillah = quranData[0].verses[0].text
 let listPosition = 0 // how far down the list you were
 
-function openSurah(surah) {
+// quran.json writes some marks in a way this font can't show,
+// so swap each one for the version the font knows
+const marks = {
+  '\u0657': '\u08F0', // an ending
+  '\u065E': '\u08F1', // un ending
+  '\u0656': '\u08F2', // in ending
+  '\u0652': '\u06DF', // small circle on a silent letter
+}
+
+function forFont(text) {
+  return text
+    .replaceAll('\u0623\u0653', '\u0640\u064E\u0654\u0627') // a hamza before a long a
+    .replace(/[\u0657\u065E\u0656\u0652]/g, (mark) => marks[mark])
+}
+
+function openSurah(surah, ayah = 1) {
     listPosition = window.scrollY
     document.querySelector('#surah-title').textContent = surah.transliteration
 
     // \u06DD is the ayah circle, and 'ar-EG' writes the number in Arabic
 
     const ayahs = surah.verses.map((verse) =>
-    make('p', 'ayah', `${verse.text} \u06DD${verse.id.toLocalString('ar-EG')}`)
+    make('p', 'ayah', `${forFont(verse.text)} \u06DD${verse.id.toLocalString('ar-EG')}`)
 )
 surahVerses.replaceChildren(...ayahs)
 
@@ -381,6 +396,8 @@ if (surah.id !== 1 && surah.id !== 9) {
 surahList.hidden = true
 surahReader.hidden = false
 window.scrollTo(0, 0)
+if (ayah > 1) surahVerses.querySelectorAll('.ayah')[ayah - 1].scrollIntoView()
+saveLastRead(surah.id, ayah)
 }
 
 // A button for each surah
@@ -403,3 +420,45 @@ document.querySelector('#surah-back').addEventListener('click', () => {
     surahList.hidden = false
     window.scrollTo(0, listPosition)
 })
+
+// Last read: remembers the surah and ayah you were on
+const continueButton = document.querySelector('#continue')
+
+function getLastRead() {
+  return JSON.parse(localStorage.getItem('last-read'))
+}
+
+function saveLastRead(surahId, ayah) {
+  localStorage.setItem('last-read', JSON.stringify({ surahId, ayah }))
+  showContinue()
+}
+
+function showContinue() {
+  const last = getLastRead()
+  continueButton.hidden = !last || !surahReader.hidden
+  if (!last) return
+  const surah = quranData[last.surahId - 1]
+  continueButton.textContent = `Continue: ${surah.transliteration}, ayah ${last.ayah}`
+}
+
+continueButton.addEventListener('click', () => {
+  const last = getLastRead()
+  openSurah(quranData[last.surahId - 1], last.ayah)
+})
+
+// While you scroll, find the first ayah still on screen
+window.addEventListener('scroll', () => {
+  if (surahReader.offsetParent === null) return // no surah is open
+  const ayahs = [...surahVerses.querySelectorAll('.ayah')]
+  const index = ayahs.findIndex((ayah) => ayah.getBoundingClientRect().bottom > 40)
+  if (index !== -1) saveLastRead(getLastRead().surahId, index + 1)
+})
+
+// Coming back to the tab returns to your ayah
+document.querySelector('.tabs a[href="#quran"]').addEventListener('click', () => {
+  if (surahReader.hidden) return
+  surahVerses.querySelectorAll('.ayah')[getLastRead().ayah - 1].scrollIntoView()
+})
+
+document.querySelector('#surah-back').addEventListener('click', showContinue)
+showContinue()

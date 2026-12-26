@@ -318,7 +318,7 @@ body {
   padding: 12px 24px;
 }
 
-#surah-text {
+#surah-verses {
   font-family: 'Amiri Quran', serif;
   font-size: 28px;
   line-height: 2.4;
@@ -333,4 +333,16 @@ body {
 .bismillah {
   margin: 0;
   text-align: center;
+}
+
+#continue {
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #14532d;
+  color: white;
+  font: inherit;
+  font-weight: bold;
 }
