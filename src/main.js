@@ -1,7 +1,7 @@
 import './style.css'
 import duaData from './duas.json'
 import {
-        Coordinates, CalculationMethod, Madhab, PrayerTimes
+        Coordinates, CalculationMethod, Madhab, PrayerTimes, Qibla
     } from 'adhan'
 
 const place = new Coordinates(23.8103, 90.4125) // Dhaka, Bangladesh
@@ -246,4 +246,108 @@ searchBox.addEventListener('input', () => {
     simplify(`${dua.title.en} ${dua.meaning.en} ${dua.arabic}`).includes(query)
 )
 results.append(make('p', 'found', `${found.length} found`), ...found.map(makeCard))
+})
+
+// Tracker: tick the prayers you've prayed today
+const trackList = document.querySelector('#track-list')
+const trackTotal = document.querySelector('#track-total')
+
+// "2026-12-17", from the phone's own clock
+function dayKey(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${date.getFullYear()}-${month}-${day}`
+}
+
+const trackDays = document.querySelector('#track-days')
+let daysAgo = 0 // which day is open: 0 is today, 1 is yesterday
+
+function dateFor(ago) {
+  const date = new Date()
+  date.setDate(date.getDate() - ago)
+  return date
+}
+
+function getPrayed(key) {
+  return JSON.parse(localStorage.getItem(key)) || []
+}
+
+// The row of 7 days, oldest first
+function showDays() {
+  trackDays.replaceChildren(...[6, 5, 4, 3, 2, 1, 0].map((ago) => {
+    const date = dateFor(ago)
+    const total = getPrayed('prayed-' + dayKey(date)).length
+    const button = make('button', 'day', '')
+    button.type = 'button'
+    button.classList.toggle('on', ago === daysAgo)
+    button.classList.toggle('full', total === 5)
+    button.append(
+      make('span', '', date.toLocaleDateString('en-GB', { weekday: 'short' })),
+      make('strong', '', date.getDate()),
+      make('span', '', `${total}/5`),
+    )
+    button.addEventListener('click', () => {
+      daysAgo = ago
+      showTracker()
+    })
+    return button
+  }))
+}
+
+function showTracker() {
+  const key = 'prayed-' + dayKey(dateFor(daysAgo))
+  const prayed = getPrayed(key)
+
+  function showTotal() {
+    trackTotal.textContent = `${prayed.length} of 5 prayed`
+    showDays()
+  }
+
+  trackList.replaceChildren(...getPrayers().map(({ name }) => {
+    const row = make('label', 'track', '')
+    const box = make('input', '', '')
+    box.type = 'checkbox'
+    box.checked = prayed.includes(name)
+    box.addEventListener('change', () => {
+      if (box.checked) prayed.push(name)
+      else prayed.splice(prayed.indexOf(name), 1)
+      localStorage.setItem(key, JSON.stringify(prayed))
+      showTotal()
+    })
+    row.append(make('span', '', name), box)
+    return row
+  }))
+  showTotal()
+}
+
+showTracker()
+// Opening the tab always starts on today
+document.querySelector('.tabs a[href="#tracker"]').addEventListener('click', () => {
+  daysAgo = 0
+  showTracker()
+})
+
+// Qibla: the direction of the Kaaba, in degrees clockwise from north
+const qibla = Qibla(place)
+const compass = document.querySelector('.compass')
+const qiblaHelp = document.querySelector('#qibla-help')
+
+document.querySelector('.needle').style.rotate = `${qibla}deg`
+document.querySelector('#qibla-angle').textContent = `${Math.round(qibla)}° from north`
+
+// Runs each time the phone turns
+window.addEventListener('deviceorientationabsolute', (event) => {
+  if (event.alpha === null) return // no compass on this device
+
+  const heading = 360 - event.alpha // where the top of the phone points
+  compass.style.rotate = `${-heading}deg`
+
+  // How far to turn: 0 is straight ahead, minus is left, plus is right
+  const turn = ((qibla - heading + 540) % 360) - 180
+  const facing = Math.abs(turn) < 5
+  compass.classList.toggle('facing', facing)
+
+  if (facing) qiblaHelp.textContent = 'You are facing the Qibla'
+  else if (turn < 0) qiblaHelp.textContent = 'Turn left'
+  else qiblaHelp.textContent = 'Turn right'
 })

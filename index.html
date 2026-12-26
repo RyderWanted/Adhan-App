@@ -28,6 +28,12 @@
       </main>
       <main class="screen" id="qibla" hidden>
         <h1>Qibla</h1>
+        <div class="compass">
+          <span class="north">N</span>
+          <div class="needle">🕋</div>
+        </div>
+        <p id="qibla-angle"></p>
+        <p id="qibla-help">Hold your phone flat to use the compass.</p>
       </main>
       <main class="screen" id="dhikr" hidden>
         <h1>Dhikr</h1>
@@ -61,6 +67,9 @@
       </main>
       <main class="screen" id="tracker" hidden>
         <h1>Tracker</h1>
+        <div id="track-days"></div>
+        <p id="track-total"></p>
+        <div id="track-list"></div>
       </main>
       <nav class="tabs">
         <a href="#today" class="active">Today</a>
