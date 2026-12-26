@@ -40,7 +40,9 @@ body {
 }
 
 .category {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   padding: 16px;
   margin-bottom: 8px;
@@ -100,6 +102,22 @@ body {
 .grid .icon {
   font-size: 36px;
 }
+
+[hidden] { display: none !important; }
+#dua-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid #cfe3dd;
+  border-radius: 12px;
+  font: inherit;
+}
+.found { opacity: 0.7; }
+#dua-back { padding: 12px 24px; }
+.dua { padding: 16px 0; border-bottom: 1px solid #dce3ef; }
+.arabic { font-size: 26px; line-height: 2; text-align: right; }
+.source { font-size: 13px; opacity: 0.7; }
 
 
 .counter {

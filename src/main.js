@@ -128,10 +128,10 @@ switchButtons.forEach((button) => {
 
 // Displaying Duas in two different formats
 const browse = document.querySelector('#dua-browse')
-const categories = document.querySelector('#dua-categories')
+const categoryList = document.querySelector('#dua-categories')
 const reader = document.querySelector('#dua-reader')
 const duaList = document.querySelector('#dua-list')
-const viewButtons = document.querySelectorAll('views buttons')
+const viewButtons = document.querySelectorAll('.views buttons')
 
 // the icons
 const icons = {
@@ -164,23 +164,24 @@ function make(tag, className, text) {
     return element
 }
 
+// Makes the card for one dua
+function makeCard(dua) {
+  const card = make('article', 'dua', '')
+  const arabic = make('p', 'arabic', dua.arabic)
+  arabic.lang = 'ar'
+  arabic.dir = 'rtl'
+  card.append(arabic, make('p', 'meaning', dua.meaning.en), make('p', 'source', dua.source))
+  return card
+}
+
 function openCategory(category) {
-    document.querySelector('#dua-title').textContent = category.title.en
-    duaList.replaceChildren() // empty the old list
+  document.querySelector('#dua-title').textContent = category.title.en
+  const duas = duaData.duas.filter((dua) => dua.categories.includes(category.id))
+  duaList.replaceChildren(...duas.map(makeCard))
 
-const duas = duaData.duas.filter((dua) => dua.categories.includes(category.id))
-duas.forEach((dua) => {
-    const card = make('article', 'dua', '')
-    const arabic = make('p', 'arabic', dua.arabic)
-    arabic.lang = 'ar'
-    arabic.dir = 'rtl'
-    card.append(arabic, make('p', 'meaning', dua.meaning.en), make('p', 'source', dua.source))
-    duaList.append(card)
-})
-
-categoryList.hidden = true
-reader.hidden = false
-window.scrollTo(0, 0)
+  browse.hidden = true
+  reader.hidden = false
+  window.scrollTo(0, 0)
 }
 
 // Button for each category
@@ -198,7 +199,7 @@ duaData.categories.forEach((category) => {
 
 document.querySelector('#dua-back').addEventListener('click', () => {
     reader.hidden = true
-    categoryList.hidden = false
+    browse.hidden = false
 })
 
 // Switches between list and grid, and remembers the choice
@@ -213,3 +214,36 @@ viewButtons.forEach((button) => {
 })
 
 showView(localStorage.getItem('dua-view') || 'list')
+
+// The search box, placed at the top of the Dua side
+
+const searchBox = make('input', '', '')
+searchBox.type = 'search'
+searchBox.id = 'dua-search'
+searchBox.placeholder = 'Search duas'
+searchBox.ariaLabel = 'Search Duas'
+browse.prepend(searchBox)
+
+const results = document.querySelector('#dua-results')
+const views = document.querySelector('.views')
+
+// Ignores capital letters and the small Araic vowel marks.
+function simplify(text) {
+    return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ٱ/g, 'ا').toLowerCase()
+}
+
+searchBox.addEventListener('input', () => {
+    const query = simplify(searchBox.value.trim())
+    const searching = query !== ''
+
+    categoryList.hidden = searching
+    viewshidden = searching
+    results.hidden = !searching
+    results.replaceChildren()
+    if (!searching) return
+
+    const found = duaData.duas.filter((dua) =>
+    simplify(`${dua.title.en} ${dua.meaning.en} ${dua.arabic}`).includes(query)
+)
+results.append(make('p', 'found', `${found.length} found`), ...found.map(makeCard))
+})
