@@ -1,5 +1,7 @@
 import './style.css'
 import duaData from './duas.json'
+import quranData from './quran.json'
+import '@fontsource/amiri-quran'
 import {
         Coordinates, CalculationMethod, Madhab, PrayerTimes, Qibla
     } from 'adhan'
@@ -131,7 +133,7 @@ const browse = document.querySelector('#dua-browse')
 const categoryList = document.querySelector('#dua-categories')
 const reader = document.querySelector('#dua-reader')
 const duaList = document.querySelector('#dua-list')
-const viewButtons = document.querySelectorAll('.views buttons')
+const viewButtons = document.querySelectorAll('.views button')
 
 // the icons
 const icons = {
@@ -237,7 +239,7 @@ searchBox.addEventListener('input', () => {
     const searching = query !== ''
 
     categoryList.hidden = searching
-    viewshidden = searching
+    views.hidden = searching
     results.hidden = !searching
     results.replaceChildren()
     if (!searching) return
@@ -350,4 +352,54 @@ window.addEventListener('deviceorientationabsolute', (event) => {
   if (facing) qiblaHelp.textContent = 'You are facing the Qibla'
   else if (turn < 0) qiblaHelp.textContent = 'Turn left'
   else qiblaHelp.textContent = 'Turn right'
+})
+
+// Qur'an: a list of surahs, and tapping one opens it.
+
+const SurahList = document.querySelector('#surah-list')
+const surahReader = document.querySelector('#surah-reader')
+const surahVerses = document.querySelector('#surah-verses')
+const bismillah = quranData[0].verses[0].text
+let listPosition = 0 // how far down the list you were
+
+function openSurah(surah) {
+    listPosition = window.scrollY
+    document.querySelector('#surah-title').textContent = surah.transliteration
+
+    // \u06DD is the ayah circle, and 'ar-EG' writes the number in Arabic
+
+    const ayahs = surah.verses.map((verse) =>
+    make('p', 'ayah', `${verse.text} \u06DD${verse.id.toLocalString('ar-EG')}`)
+)
+surahVerses.replaceChildren(...ayahs)
+
+// Surah Al-Fatihah already starts with bismillah, and Surah At-Tawbah has none
+if (surah.id !== 1 && surah.id !== 9) {
+    surahVerses.prepend(make('p', 'bismillah', bismillah))
+}
+
+surahList.hidden = true
+surahReader.hidden = false
+window.scrollTo(0, 0)
+}
+
+// A button for each surah
+quranData.forEach((surah) => {
+    const button = make('button', 'category', '')
+    button.type = 'button'
+    const arabicName = make('span', 'surah-name', surah.name)
+    arabicName.lang = 'ar'
+    button.append(
+        make('span', 'total', surah.id),
+        make('span', 'name', surah.transliteration),
+        arabicName,
+    )
+    button.addEventListener('click', () => openSurah(surah))
+    surahList.append(button)
+})
+
+document.querySelector('#surah-back').addEventListener('click', () => {
+    surahReader.hidden = true
+    surahList.hidden = false
+    window.scrollTo(0, listPosition)
 })

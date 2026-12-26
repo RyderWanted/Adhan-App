@@ -265,12 +265,12 @@ body {
   font-size: 18px;
 }
 
-.day .full {
+.day.full {
   background: #14532d;
   color: white;
 }
 
-.day .on {
+.day.on {
   border-color: #2b4acb;
 }
 
@@ -309,3 +309,28 @@ body {
   background: #14532d;
 }
 #qibla-angle { font-size: 24px; font-weight: bold; }
+
+.surah-name {
+  font-size: 22px;
+}
+
+#surah-back {
+  padding: 12px 24px;
+}
+
+#surah-text {
+  font-family: 'Amiri Quran', serif;
+  font-size: 28px;
+  line-height: 2.4;
+}
+
+.ayah {
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #dce3ef;
+}
+
+.bismillah {
+  margin: 0;
+  text-align: center;
+}
