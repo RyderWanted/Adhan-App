@@ -11,6 +11,97 @@ body {
   font-weight: bold;
 }
 
+.switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #cfe3dd;
+}
+
+.switch button {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.switch .on {
+  background: white;
+  font-weight: bold;
+}
+
+#dua-part {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.category {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #dff3e8;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.icon {
+  font-size: 24px;
+}
+
+.name {
+  flex: 1;
+}
+
+.total {
+  opacity: 0.6;
+}
+
+.views {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.views button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+}
+
+.views .on {
+  background: #cfe3dd;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.grid .category {
+  flex-direction: column;
+  margin: 0;
+  text-align: center;
+}
+
+.grid .icon {
+  font-size: 36px;
+}
+
+
 .counter {
   display: flex;
   flex-direction: column;

@@ -31,12 +31,32 @@
       </main>
       <main class="screen" id="dhikr" hidden>
         <h1>Dhikr</h1>
-          <p class="dhikr-name">SubhanAllah</p>
-          <button class="counter" type="button">
-            <span class="count">0</span>
-            <span class="goal">of 33</span>
-          </button>
-          <button class="reset" type="button">Reset</button>
+          <div class="switch">
+            <button type="button" class="on" data-part="counter-part">Counter</button>
+            <button type="button" data-part="dua-part">Dua</button>
+          </div>
+          <div class="part" id="counter-part">
+            <p class="dhikr-name">SubhanAllah</p>
+            <button class="counter" type="button">
+              <span class="count">0</span>
+              <span class="goal">of 33</span>
+            </button>
+            <button class="reset" type="button">Reset</button>
+          </div>
+          <div class="part" id="dua-part" hidden>
+            <div id="dua-browse">
+              <div class="views">
+                <button type="button" data-view="list" aria-label="Show as list">☰</button>
+                <button type="button" data-view="grid" aria-label="Show as grid">⊞</button>
+                </div>
+                <div id="dua-categories"></div>
+                </div>
+            <div id="dua-reader" hidden>
+              <button type="button" id="dua-back">Back</button>
+              <h2 id="dua-title"></h2>
+              <div id="dua-list"></div>
+            </div>
+          </div>
       </main>
       <main class="screen" id="tracker" hidden>
         <h1>Tracker</h1>

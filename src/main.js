@@ -1,5 +1,5 @@
 import './style.css'
-
+import duaData from './duas.json'
 import {
         Coordinates, CalculationMethod, Madhab, PrayerTimes
     } from 'adhan'
@@ -113,3 +113,103 @@ document.querySelector('.reset').addEventListener('click', () => {
 })
 
 showDhikr()
+
+// Button Functionality for switching between Dua & Dhikr
+const switchButtons = document.querySelectorAll('.switch button')
+const parts = document.querySelectorAll('.part')
+
+switchButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    parts.forEach((part) => { 
+        part.hidden = part.id !== button.dataset.part  })
+    switchButtons.forEach((b) => b.classList.toggle('on', b === button))
+  })
+})
+
+// Displaying Duas in two different formats
+const browse = document.querySelector('#dua-browse')
+const categories = document.querySelector('#dua-categories')
+const reader = document.querySelector('#dua-reader')
+const duaList = document.querySelector('#dua-list')
+const viewButtons = document.querySelectorAll('views buttons')
+
+// the icons
+const icons = {
+  'morning-and-evening': '🌅',
+  'sleep-and-waking': '🌙',
+  'prayer-and-the-masjid': '🕌',
+  'wudu-and-purification': '💧',
+  'food-and-drink': '🍽️',
+  'fasting': '🥛',
+  'home-and-family': '🏠',
+  'travel': '🧳',
+  'hajj-and-umrah': '🕋',
+  'weather-and-nature': '🌧️',
+  'distress-and-anxiety': '💚',
+  'illness-and-healing': '🩹',
+  'protection-and-refuge': '🛡️',
+  'forgiveness-and-repentance': '🤲',
+  'provision-and-debt': '🪙',
+  'knowledge-and-guidance': '📚',
+  'gatherings-and-greetings': '👋',
+  'death-and-the-deceased': '🕊️',
+  'dhikr-and-praise': '📿',
+}
+
+// Makes one element with a class and some text
+function make(tag, className, text) {
+    const element = document.createElement(tag)
+    element.className = className
+    element.textContent = text
+    return element
+}
+
+function openCategory(category) {
+    document.querySelector('#dua-title').textContent = category.title.en
+    duaList.replaceChildren() // empty the old list
+
+const duas = duaData.duas.filter((dua) => dua.categories.includes(category.id))
+duas.forEach((dua) => {
+    const card = make('article', 'dua', '')
+    const arabic = make('p', 'arabic', dua.arabic)
+    arabic.lang = 'ar'
+    arabic.dir = 'rtl'
+    card.append(arabic, make('p', 'meaning', dua.meaning.en), make('p', 'source', dua.source))
+    duaList.append(card)
+})
+
+categoryList.hidden = true
+reader.hidden = false
+window.scrollTo(0, 0)
+}
+
+// Button for each category
+duaData.categories.forEach((category) => {
+    const button = make('button', 'category', '')
+    button.type = 'button'
+    button.append(
+        make('span', 'icon', icons[category.id]),
+        make('span', 'name', category.title.en),
+        make('span', 'total', category.count),
+    )
+    button.addEventListener('click', () => openCategory(category))
+    categoryList.append(button)
+})
+
+document.querySelector('#dua-back').addEventListener('click', () => {
+    reader.hidden = true
+    categoryList.hidden = false
+})
+
+// Switches between list and grid, and remembers the choice
+function showView(view) {
+    categoryList.classList.toggle('grid', view === 'grid')
+    viewButtons.forEach((button) => button.classList.toggle('on', button.dataset.view === view))
+    localStorage.setItem('dua-view', view)
+}
+
+viewButtons.forEach((button) => {
+    button.addEventListener('click', () => showView(button.dataset.view))
+})
+
+showView(localStorage.getItem('dua-view') || 'list')
