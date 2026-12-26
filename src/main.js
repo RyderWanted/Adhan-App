@@ -387,7 +387,7 @@ function makeAyah(verse) {
 }
 
 function openSurah(surah, ayah = 1) {
-  listPosition = window.scrollY
+  if (!surahList.hidden) listPosition = window.scrollY
   document.querySelector('#surah-title').textContent = surah.transliteration
   surahVerses.replaceChildren(make('p', 'banner', 'سورة ' + surah.name))
 
@@ -402,6 +402,7 @@ function openSurah(surah, ayah = 1) {
   window.scrollTo(0, 0)
   if (ayah > 1) surahVerses.querySelectorAll('.ayah')[ayah - 1].scrollIntoView()
   saveLastRead(surah.id, ayah)
+  showPull(0)
 }
 
 // A button for each surah
@@ -484,3 +485,101 @@ surahViewButton.addEventListener('click', () => {
 })
 
 showSurahView(localStorage.getItem('surah-view') || 'page')
+
+// Turning the page: pull past the end of a surah for the next one,
+// or pull down at the top for the previous one
+const nextButton = document.querySelector('#next-surah')
+const prevButton = document.querySelector('#prev-surah')
+const pullNeeded = 120 // how far to pull, in pixels
+let pullStart = null // where the finger was when the page reached its edge
+let pulled = 0 // plus is towards the next surah, minus is towards the previous one
+let turning = false
+
+// step is 1 for the next surah and -1 for the previous one
+function getNearby(step) {
+  return quranData[getLastRead().surahId - 1 + step]
+}
+
+function lift(degrees) {
+  return `perspective(1200px) rotateY(${degrees}deg)`
+}
+
+// Next turns around the right edge, and previous turns around the left edge
+function setHinge(step) {
+  const middle = window.innerHeight / 2 - surahVerses.getBoundingClientRect().top
+  surahVerses.style.transformOrigin = `${step === 1 ? 'right' : 'left'} ${middle}px`
+}
+
+function showButton(button, surah, part, words) {
+  button.hidden = !surah // nothing before Al-Fatihah or after An-Nas
+  if (!surah) return
+  button.textContent = part === 1 ? 'Let go to turn the page' : `${words} ${surah.transliteration}`
+  button.style.setProperty('--pulled', `${part * 100}%`)
+}
+
+function showPull(distance) {
+  const step = distance < 0 ? -1 : 1
+  if (!getNearby(step)) distance = 0
+  if (pulled === 0 && distance !== 0) setHinge(step)
+  pulled = distance
+
+  const part = Math.min(Math.abs(distance) / pullNeeded, 1)
+  showButton(nextButton, getNearby(1), step === 1 ? part : 0, 'Pull up for')
+  showButton(prevButton, getNearby(-1), step === -1 ? part : 0, 'Pull down for')
+  surahVerses.style.transform = part === 0 ? '' : lift(part * 15 * step)
+}
+
+async function turnPage(step) {
+  const surah = getNearby(step)
+  if (turning || !surah) return
+  turning = true
+  // Skip the animation for people who turned animations off on their phone
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!calm) {
+    if (pulled === 0) setHinge(step)
+    const from = surahVerses.style.transform || lift(0)
+    await surahVerses.animate({ transform: [from, lift(90 * step)] }, { duration: 350, easing: 'ease-in' }).finished
+  }
+  if (step === 1) {
+    openSurah(surah)
+  } else {
+    // Going back lands on the end of the surah, like in a book
+    openSurah(surah, surah.verses.length)
+    window.scrollTo(0, document.documentElement.scrollHeight)
+  }
+  if (!calm) surahVerses.animate({ opacity: [0, 1] }, 250)
+  turning = false
+}
+
+function atTop() {
+  return window.scrollY <= 0
+}
+
+function atEnd() {
+  return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+}
+
+window.addEventListener('touchmove', (event) => {
+  if (surahReader.offsetParent === null || turning) return
+  const finger = event.touches[0].clientY
+  if (!atTop() && !atEnd()) pullStart = null
+  else if (pullStart === null) pullStart = finger
+
+  let distance = pullStart === null ? 0 : pullStart - finger
+  if (distance > 0 && !atEnd()) distance = 0
+  if (distance < 0 && !atTop()) distance = 0
+  showPull(distance)
+}, { passive: true })
+
+window.addEventListener('touchend', () => {
+  pullStart = null
+  if (surahReader.offsetParent === null || turning) return
+  if (Math.abs(pulled) >= pullNeeded) turnPage(Math.sign(pulled))
+  else showPull(0)
+})
+
+nextButton.addEventListener('click', () => turnPage(1))
+prevButton.addEventListener('click', () => turnPage(-1))
+document.querySelector('#surah-end-back').addEventListener('click', () => {
+  document.querySelector('#surah-back').click()
+})
