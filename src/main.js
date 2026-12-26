@@ -377,27 +377,31 @@ function forFont(text) {
     .replace(/[\u0657\u065E\u0656\u0652]/g, (mark) => marks[mark])
 }
 
-function openSurah(surah, ayah = 1) {
-    listPosition = window.scrollY
-    document.querySelector('#surah-title').textContent = surah.transliteration
-
-    // \u06DD is the ayah circle, and 'ar-EG' writes the number in Arabic
-
-    const ayahs = surah.verses.map((verse) =>
-    make('p', 'ayah', `${forFont(verse.text)} \u06DD${verse.id.toLocaleString('ar-EG')}`)
-)
-surahVerses.replaceChildren(...ayahs)
-
-// Surah Al-Fatihah already starts with bismillah, and Surah At-Tawbah has none
-if (surah.id !== 1 && surah.id !== 9) {
-    surahVerses.prepend(make('p', 'bismillah', bismillah))
+// One ayah, with its number in a green circle
+function makeAyah(verse) {
+  const ayah = make('p', 'ayah', forFont(verse.text) + ' ')
+  // \u06DD is the ayah circle, and 'ar-EG' writes the number in Arabic
+  const number = make('span', 'number', '\u06DD' + verse.id.toLocaleString('ar-EG'))
+  ayah.append(number, ' ')
+  return ayah
 }
 
-surahList.hidden = true
-surahReader.hidden = false
-window.scrollTo(0, 0)
-if (ayah > 1) surahVerses.querySelectorAll('.ayah')[ayah - 1].scrollIntoView()
-saveLastRead(surah.id, ayah)
+function openSurah(surah, ayah = 1) {
+  listPosition = window.scrollY
+  document.querySelector('#surah-title').textContent = surah.transliteration
+  surahVerses.replaceChildren(make('p', 'banner', 'سورة ' + surah.name))
+
+  // Al-Fatihah already starts with the bismillah, and At-Tawbah has none
+  if (surah.id !== 1 && surah.id !== 9) {
+    surahVerses.append(make('p', 'bismillah', bismillah))
+  }
+  surahVerses.append(...surah.verses.map(makeAyah))
+
+  surahList.hidden = true
+  surahReader.hidden = false
+  window.scrollTo(0, 0)
+  if (ayah > 1) surahVerses.querySelectorAll('.ayah')[ayah - 1].scrollIntoView()
+  saveLastRead(surah.id, ayah)
 }
 
 // A button for each surah
@@ -450,8 +454,8 @@ continueButton.addEventListener('click', () => {
 window.addEventListener('scroll', () => {
   if (surahReader.offsetParent === null) return // no surah is open
   const ayahs = [...surahVerses.querySelectorAll('.ayah')]
-  const index = ayahs.findIndex((ayah) => ayah.getBoundingClientRect().bottom > 40)
-  if (index !== -1) saveLastRead(getLastRead().surahId, index + 1)
+  const index = ayahs.findLastIndex((ayah) => ayah.getBoundingClientRect().top < 40)
+    saveLastRead(getLastRead().surahId, Math.max(index, 0) + 1)
 })
 
 // Coming back to the tab returns to your ayah
@@ -462,3 +466,21 @@ document.querySelector('.tabs a[href="#quran"]').addEventListener('click', () =>
 
 document.querySelector('#surah-back').addEventListener('click', showContinue)
 showContinue()
+
+// Switches between a flowing page and a list of ayahs
+const surahViewButton = document.querySelector('#surah-view')
+
+function showSurahView(view) {
+  surahVerses.classList.toggle('page', view === 'page')
+  surahViewButton.textContent = view === 'page' ? 'Show as list' : 'Show as page'
+  localStorage.setItem('surah-view', view)
+}
+
+surahViewButton.addEventListener('click', () => {
+  const { ayah } = getLastRead()
+  showSurahView(surahVerses.classList.contains('page') ? 'list' : 'page')
+  // The text just moved, so go back to the same ayah
+  if (ayah > 1) surahVerses.querySelectorAll('.ayah')[ayah - 1].scrollIntoView()
+})
+
+showSurahView(localStorage.getItem('surah-view') || 'page')

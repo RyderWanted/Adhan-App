@@ -346,3 +346,40 @@ body {
   font: inherit;
   font-weight: bold;
 }
+
+.reader-top {
+  display: flex;
+  justify-content: space-between;
+}
+
+#surah-view {
+  padding: 12px 24px;
+}
+
+.banner {
+  margin: 0 0 8px;
+  border-radius: 8px;
+  background: #14532d;
+  color: white;
+  line-height: 2.2;
+  text-align: center;
+}
+
+.number {
+  color: #14532d;
+}
+
+/* Pagie view: the ayahs run on, printed type Qur'an */
+
+.page {
+  padding: 12px;
+  border: 2px solid #14532d;
+  border-radius: 12px;
+  background: #fdf8ec;
+  text-align: justify;
+}
+
+.page .ayah {
+  display: inline;
+  border: 0;
+}
