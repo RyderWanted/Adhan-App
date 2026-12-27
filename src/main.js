@@ -678,7 +678,10 @@ function showAlerts() {
 // Clears the old alerts, then sets new ones for the next 7 days
 async function updateAlerts() {
   if (!onPhone) return
-  await LocalNotifications.cancelAll()
+
+  // Only the adhan alerts, numbers 1 to 35, so the test alert is left alone
+  const old = Array.from({ length: 35 }, (_, i) => ({ id: i + 1 }))
+  await LocalNotifications.cancel({ notifications: old })
   if (!alertsBox.checked) return
   const permission = await LocalNotifications.checkPermissions()
   if (permission.display !== 'granted') return
@@ -710,21 +713,43 @@ alertsBox.addEventListener('change', async () => {
   updateAlerts()
 })
 
-testButton.addEventListener('click', () => {
-  LocalNotifications.schedule({
-    notifications: [{
-      id: 999,
-      title: 'Test alert',
-      body: 'Adhan alerts are working',
-      channelId: 'adhan',
-      schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true },
-    }],
-  })
+testButton.addEventListener('click', async () => {
+  try {
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: 999,
+        title: 'Test alert',
+        body: 'Adhan alerts are working',
+        channelId: 'adhan-sound',
+        schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true },
+      }],
+    })
+    // Show what the phone says about our alerts
+    const allowed = await LocalNotifications.checkPermissions()
+    const exact = await LocalNotifications.checkExactNotificationSetting()
+    const waiting = await LocalNotifications.getPending()
+    const { channels } = await LocalNotifications.listChannels()
+    alertsHelp.textContent = [
+      `Allowed: ${allowed.display}`,
+      `On time: ${exact.exact_alarm}`,
+      `Waiting: ${waiting.notifications.length}`,
+      `Channels: ${channels.map((channel) => `${channel.id} (${channel.importance})`).join(', ')}`,
+    ].join(' | ')
+  } catch (error) {
+    alertsHelp.textContent = `Error: ${error.message}`
+  }
 })
 
 if (onPhone) {
   // A channel is a type of alert people can change in their phone's settings
-  LocalNotifications.createChannel({ id: 'adhan', name: 'Adhan alerts', importance: 4 })
+  LocalNotifications.deleteChannel({ id: 'adhan' }) // the old one, without the adhan
+  LocalNotifications.createChannel({
+  id: 'adhan-sound',
+  name: 'Adhan',
+  importance: 4,
+  sound: 'adhan.mp3',
+})
+
   // Set the next 7 days again each time the app is opened
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateAlerts()
