@@ -633,9 +633,6 @@ Object.entries(asrChoices).forEach(([choice, label]) => {
 })
 showAsr()
 
-document.querySelector('#dua-credit').textContent =
-  `Duas: ${duaData.credit} ${duaData.changes} (${duaData.licence})`
-
 // Adhan delay: one number box for each prayer
 getPrayers().forEach(({ name, delay }) => {
   const row = make('label', 'choice', '')
