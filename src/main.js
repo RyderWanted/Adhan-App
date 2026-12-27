@@ -2,6 +2,8 @@ import './style.css'
 import duaData from './duas.json'
 import quranData from './quran.json'
 import '@fontsource/amiri-quran'
+import { Capacitor } from '@capacitor/core'
+import { LocalNotifications } from '@capacitor/local-notifications'
 import {
         Coordinates, CalculationMethod, Madhab, PrayerTimes, Qibla
     } from 'adhan'
@@ -30,13 +32,13 @@ function toClock(date) {
 // Minutes to add to each prayer, like { Dhuhr: 35 }
 const delays = JSON.parse(localStorage.getItem('delays')) || {}
 
-function getPrayers() {
-  const times = new PrayerTimes(place, new Date(), params)
+function getPrayers(day = new Date()) {
+  const times = new PrayerTimes(place, day, params)
   return ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((name) => {
     const start = times[name.toLowerCase()]
     const delay = delays[name] || 0
     const adhan = new Date(start.getTime() + delay * 60000) // 60000 milliseconds in a minute
-    return { name, delay, start: toClock(start), time: toClock(adhan) }
+    return { name, delay, adhan, start: toClock(start), time: toClock(adhan) }
   })
 }
 
@@ -625,6 +627,7 @@ Object.entries(asrChoices).forEach(([choice, label]) => {
   option.value = choice
   option.checked = choice === localStorage.getItem('asr')
   option.addEventListener('change', () => {
+    updateAlerts()
     setAsr(choice)
     showAsr()
   })
@@ -642,12 +645,91 @@ getPrayers().forEach(({ name, delay }) => {
   box.max = 60
   box.value = delay
   box.addEventListener('change', () => {
-    // Keep it a whole number from 0 to 60
-    const minutes = Math.min(Math.max(Math.round(Number(box.value)), 0), 60)
-    box.value = minutes
-    delays[name] = minutes
-    localStorage.setItem('delays', JSON.stringify(delays))
+
+// Keep it a whole number from 0 to 60
+  const minutes = Math.min(Math.max(Math.round(Number(box.value)), 0), 60)
+  box.value = minutes
+  delays[name] = minutes
+  localStorage.setItem('delays', JSON.stringify(delays))
+  updateAlerts()
   })
   row.append(make('span', '', name), box)
   document.querySelector('#delays').append(row)
 })
+
+// Adhan alerts: the phone shows one at each adhan, even when the app is closed
+const onPhone = Capacitor.isNativePlatform() // false in the browser on your PC
+const alertsHelp = document.querySelector('#alerts-help')
+const testButton = document.querySelector('#alerts-test')
+
+const alertsBox = make('input', '', '')
+alertsBox.type = 'checkbox'
+alertsBox.checked = localStorage.getItem('alerts') === 'on'
+alertsBox.disabled = !onPhone
+document.querySelector('#alerts-box').append(alertsBox)
+
+function showAlerts() {
+  testButton.hidden = !alertsBox.checked || !onPhone
+  alertsHelp.textContent = onPhone
+    ? 'Open the app at least once a week to keep the alerts coming.'
+    : 'Alerts only work in the phone app.'
+}
+
+// Clears the old alerts, then sets new ones for the next 7 days
+async function updateAlerts() {
+  if (!onPhone) return
+  await LocalNotifications.cancelAll()
+  if (!alertsBox.checked) return
+  const permission = await LocalNotifications.checkPermissions()
+  if (permission.display !== 'granted') return
+
+  const notifications = []
+  for (let day = 0; day < 7; day++) {
+    // dateFor counts back, so a minus number counts forward
+    getPrayers(dateFor(-day)).forEach(({ name, time, adhan }, i) => {
+      if (adhan <= new Date()) return // already passed
+      notifications.push({
+        id: day * 5 + i + 1, // every alert needs its own number
+        title: `Time for ${name}`,
+        body: `Adhan at ${time}`,
+        channelId: 'adhan',
+        schedule: { at: adhan, allowWhileIdle: true },
+      })
+    })
+  }
+  await LocalNotifications.schedule({ notifications })
+}
+
+alertsBox.addEventListener('change', async () => {
+  if (alertsBox.checked) {
+    const permission = await LocalNotifications.requestPermissions()
+    alertsBox.checked = permission.display === 'granted'
+  }
+  localStorage.setItem('alerts', alertsBox.checked ? 'on' : 'off')
+  showAlerts()
+  updateAlerts()
+})
+
+testButton.addEventListener('click', () => {
+  LocalNotifications.schedule({
+    notifications: [{
+      id: 999,
+      title: 'Test alert',
+      body: 'Adhan alerts are working',
+      channelId: 'adhan',
+      schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true },
+    }],
+  })
+})
+
+if (onPhone) {
+  // A channel is a type of alert people can change in their phone's settings
+  LocalNotifications.createChannel({ id: 'adhan', name: 'Adhan alerts', importance: 4 })
+  // Set the next 7 days again each time the app is opened
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateAlerts()
+  })
+}
+
+showAlerts()
+updateAlerts()

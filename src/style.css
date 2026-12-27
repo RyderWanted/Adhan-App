@@ -478,3 +478,7 @@ html {
   font: inherit;
   text-align: center;
 }
+
+#alerts-test {
+  padding: 12px 24px;
+}
