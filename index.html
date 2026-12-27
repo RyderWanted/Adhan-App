@@ -9,7 +9,10 @@
   <body>
     <div id="app">
       <main class="screen" id="today">
-        <h1>Today</h1>
+        <div class="top">
+          <h1>Today</h1>
+            <button type="button" id="open-settings" aria-label="Settings">⚙️</button>
+        </div>
         <section class="countdown">
           <p class="label">Next Prayer</p>
             <h2>Dhuhr</h2>
@@ -32,13 +35,13 @@
             <button type="button" id="surah-back">Back</button>
             <button type="button" id="surah-view"></button>
           </div>
-          <h2 id="surah-title"></h2>
-          <button type="button" id="prev-surah"></button>
+        <h2 id="surah-title"></h2>
+        <button type="button" id="prev-surah"></button>
           <div id="surah-verses" lang="ar" dir="rtl"></div>
-        </div>
-        <div class="reader-end">
-          <button type="button" id="next-surah"></button>
-          <button type="button" id="surah-end-back">Back to all surahs</button>
+          <div class="reader-end">
+            <button type="button" id="next-surah"></button>
+            <button type="button" id="surah-end-back">Back to all surahs</button>
+          </div>
         </div>
       </main>
       <main class="screen" id="qibla" hidden>
@@ -85,6 +88,22 @@
         <div id="track-days"></div>
         <p id="track-total"></p>
         <div id="track-list"></div>
+      </main>
+      <main class="screen" id="settings" hidden>
+        <button type="button" id="settings-back">Back</button>
+       <h1>Settings</h1>
+
+       <h2>Asr time</h2>
+        <div id="asr-choices"></div>
+          <p id="asr-time"></p>
+
+        <h2>Credits</h2>
+          <ul class="credits">
+             <li>Qur'an text: QuranEnc.com, through quran-json. Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Some marks are swapped on screen to suit the font.</li>
+             <li id="dua-credit"></li>
+             <li>Prayer times and Qibla: Adhan by Batoul Apps (MIT)</li>
+            <li>Qur'an font: Amiri Quran (SIL Open Font License)</li>
+          </ul>
       </main>
       <nav class="tabs">
         <a href="#today" class="active">Today</a>

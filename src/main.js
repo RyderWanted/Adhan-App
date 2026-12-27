@@ -6,9 +6,16 @@ import {
         Coordinates, CalculationMethod, Madhab, PrayerTimes, Qibla
     } from 'adhan'
 
+
+
+
 const place = new Coordinates(23.8103, 90.4125) // Dhaka, Bangladesh
-const params = CalculationMethod.Karachi()
-params.madhab = Madhab.Hanafi
+// Asr time: uses the saved choice, or Hanafi the first time
+function setAsr(choice) {
+  params.madhab = choice === 'shafi' ? Madhab.Shafi : Madhab.Hanafi
+  localStorage.setItem('asr', choice)
+}
+setAsr(localStorage.getItem('asr') || 'hanafi')
 
 function toClock(date) {
     return date.toLocaleTimeString('en-GB', {
@@ -583,3 +590,40 @@ prevButton.addEventListener('click', () => turnPage(-1))
 document.querySelector('#surah-end-back').addEventListener('click', () => {
   document.querySelector('#surah-back').click()
 })
+
+// Settings: opened from the gear on the Today screen
+document.querySelector('#open-settings').addEventListener('click', () => {
+  showScreen('settings')
+  window.scrollTo(0, 0)
+})
+document.querySelector('#settings-back').addEventListener('click', () => showScreen('today'))
+
+function showAsr() {
+  const asr = getPrayers().find((prayer) => prayer.name === 'Asr')
+  document.querySelector('#asr-time').textContent = `Asr today: ${asr.time}`
+}
+
+// One row for each choice
+const asrChoices = {
+  hanafi: 'Hanafi (later)',
+  shafi: "Shafi'i, Maliki, Hanbali (earlier)",
+}
+
+Object.entries(asrChoices).forEach(([choice, label]) => {
+  const row = make('label', 'choice', '')
+  const option = make('input', '', '')
+  option.type = 'radio'
+  option.name = 'asr'
+  option.value = choice
+  option.checked = choice === localStorage.getItem('asr')
+  option.addEventListener('change', () => {
+    setAsr(choice)
+    showAsr()
+  })
+  row.append(make('span', '', label), option)
+  document.querySelector('#asr-choices').append(row)
+})
+showAsr()
+
+document.querySelector('#dua-credit').textContent =
+  `Duas: ${duaData.credit} ${duaData.changes} (${duaData.licence})`

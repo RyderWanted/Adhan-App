@@ -420,3 +420,51 @@ html {
   font: inherit;
   font-weight: bold;
 }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#open-settings {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 24px;
+}
+
+#settings-back {
+  padding: 12px 24px;
+}
+
+.choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #f1f5f3;
+}
+
+.choice:has(:checked) {
+  background: #dff3e8;
+  font-weight: bold;
+}
+
+.choice input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #14532d;
+}
+
+.credits {
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
