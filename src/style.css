@@ -468,3 +468,13 @@ html {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+.choice .delay {
+  box-sizing: border-box;
+  width: 72px;
+  height: 44px;
+  border: 1px solid #cfe3dd;
+  border-radius: 8px;
+  font: inherit;
+  text-align: center;
+}

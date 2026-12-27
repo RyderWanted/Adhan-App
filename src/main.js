@@ -10,6 +10,10 @@ import {
 
 
 const place = new Coordinates(23.8103, 90.4125) // Dhaka, Bangladesh
+const params = CalculationMethod.Karachi()
+
+// Asr time: uses the saved choice, or Hanafi the first time
+
 // Asr time: uses the saved choice, or Hanafi the first time
 function setAsr(choice) {
   params.madhab = choice === 'shafi' ? Madhab.Shafi : Madhab.Hanafi
@@ -23,15 +27,17 @@ function toClock(date) {
     })
 }
 
+// Minutes to add to each prayer, like { Dhuhr: 35 }
+const delays = JSON.parse(localStorage.getItem('delays')) || {}
+
 function getPrayers() {
-    const times = new PrayerTimes(place, new Date(), params)
-    return [
-        {name: 'Fajr', time: toClock(times.fajr)},
-        {name: 'Dhuhr', time: toClock(times.dhuhr)},
-        {name: 'Asr', time: toClock(times.asr)},
-        {name: 'Maghrib', time: toClock(times.maghrib)},
-        {name: 'Isha', time: toClock(times.isha)}
-    ]
+  const times = new PrayerTimes(place, new Date(), params)
+  return ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((name) => {
+    const start = times[name.toLowerCase()]
+    const delay = delays[name] || 0
+    const adhan = new Date(start.getTime() + delay * 60000) // 60000 milliseconds in a minute
+    return { name, delay, start: toClock(start), time: toClock(adhan) }
+  })
 }
 
 const rows = document.querySelectorAll('.prayer');
@@ -63,7 +69,9 @@ if (left < 60) {
 }
 rows.forEach((row, i) => {
   row.classList.toggle('next', i === index)
-  row.lastElementChild.textContent = prayers[i].time
+  const { name, delay, start, time } = prayers[i]
+    row.firstElementChild.textContent = delay ? `${name} (starts ${start})` : name
+    row.lastElementChild.textContent = time
 })
 }
 getCurrentTimeInMinutes()
@@ -600,7 +608,7 @@ document.querySelector('#settings-back').addEventListener('click', () => showScr
 
 function showAsr() {
   const asr = getPrayers().find((prayer) => prayer.name === 'Asr')
-  document.querySelector('#asr-time').textContent = `Asr today: ${asr.time}`
+  document.querySelector('#asr-time').textContent = `Asr starts today: ${asr.start}`
 }
 
 // One row for each choice
@@ -627,3 +635,22 @@ showAsr()
 
 document.querySelector('#dua-credit').textContent =
   `Duas: ${duaData.credit} ${duaData.changes} (${duaData.licence})`
+
+// Adhan delay: one number box for each prayer
+getPrayers().forEach(({ name, delay }) => {
+  const row = make('label', 'choice', '')
+  const box = make('input', 'delay', '')
+  box.type = 'number'
+  box.min = 0
+  box.max = 60
+  box.value = delay
+  box.addEventListener('change', () => {
+    // Keep it a whole number from 0 to 60
+    const minutes = Math.min(Math.max(Math.round(Number(box.value)), 0), 60)
+    box.value = minutes
+    delays[name] = minutes
+    localStorage.setItem('delays', JSON.stringify(delays))
+  })
+  row.append(make('span', '', name), box)
+  document.querySelector('#delays').append(row)
+})
