@@ -482,7 +482,9 @@ html {
 #alerts-test {
   padding: 12px 24px;
 }
-
+#find-place {
+  padding: 12px 24px;
+}
 #method-choices select {
   box-sizing: border-box;
   width: 100%;
@@ -494,7 +496,6 @@ html {
   color: inherit;
   font: inherit;
 }
-
 #prayer-part {
   margin-top: 16px;
 }
@@ -516,27 +517,11 @@ html {
   font: inherit;
 }
 
-.fast span { 
-  font-size: 12px;
- }
-
-.fast:disabled { 
-  opacity: 0.5; 
-}
-
-.fast.today { 
-  border-color: #14532d; 
-}
-
-.fast.fasted { 
-  background: #14532d; 
-  color: white; 
-}
-
-.fast.makeup { 
-  background: #fde8c8; 
-  color: #7c2d12; 
-}
+.fast span { font-size: 12px; }
+.fast:disabled { opacity: 0.5; }
+.fast.today { border-color: #14532d; }
+.fast.fasted { background: #14532d; color: white; }
+.fast.makeup { background: #fde8c8; color: #7c2d12; }
 
 #ramadan-start input {
   box-sizing: border-box;

@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(AdhanPlugin.class); // must come before super.onCreate
+        registerPlugin(CompassPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

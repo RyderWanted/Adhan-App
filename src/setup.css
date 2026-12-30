@@ -1,0 +1,79 @@
+/* First-run setup, and the "Adhan not ringing?" help */
+#setup {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  background: white;
+}
+
+.setup-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+#setup-step {
+  margin: 0;
+  color: #14532d;
+  font-weight: bold;
+}
+
+#setup-title {
+  margin: 8px 0;
+  outline: none;
+}
+
+.setup-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: auto; /* pushes the buttons to the bottom */
+  padding-top: 24px;
+}
+
+.setup-buttons button {
+  flex: 1;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #dff3e8;
+  color: #14532d;
+  font: inherit;
+  font-weight: bold;
+}
+
+.setup-buttons #setup-next {
+  background: #14532d;
+  color: white;
+}
+
+#phone-help {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f1f5f3;
+}
+
+#phone-help summary {
+  font-weight: bold;
+}
+
+#phone-help ul {
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+#phone-help button {
+  display: block;
+  margin-top: 12px;
+  padding: 12px 24px;
+}
+
+#sound-pick,
+#sound-reset {
+  padding: 12px 24px;
+}

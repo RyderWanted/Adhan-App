@@ -4,17 +4,22 @@ import quranData from './quran.json'
 import '@fontsource/amiri-quran'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { App } from '@capacitor/app'
+import { addAccount } from './account.js'
+import { startCompass } from './compass.js'
+import { addHelp } from './help.js'
+import { startSetup } from './setup.js'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import {
         Coordinates, CalculationMethod, CalculationParameters, Madhab, PrayerTimes, Qibla
     } from 'adhan'
 
-import { addAccount } from './account.js'
 
 
 
-const place = new Coordinates(23.8103, 90.4125) // Dhaka, Bangladesh
-
+// Your saved location, or Dhaka the first time
+const saved = JSON.parse(localStorage.getItem('place'))
+const { latitude, longitude } = saved || { latitude: 23.8103, longitude: 90.4125 }
+const place = new Coordinates(latitude, longitude)
 // Builds a method the library doesn't have, from its Fajr and Isha angles.
 // ishaMinutes is for methods that count minutes after sunset instead.
 function custom(fajr, isha, ishaMinutes = 0, maghribMinutes = 0) {
@@ -63,6 +68,8 @@ function getHijri(date) {
 }
 
 // Asr time: uses the saved choice, or Hanafi the first time
+
+// Asr time: uses the saved choice, or Hanafi the first time
 function setAsr(choice) {
   params.madhab = choice === 'shafi' ? Madhab.Shafi : Madhab.Hanafi
   localStorage.setItem('asr', choice)
@@ -79,9 +86,8 @@ function toClock(date) {
 const delays = JSON.parse(localStorage.getItem('delays')) || {}
 
 function getPrayers(day = new Date()) {
-
-  // Umm Al-Qura moves Isha 30 minutes later in Ramadan, the 9th month
-  if (params.method === 'UmmAlQura') {
+// Umm Al-Qura moves Isha 30 minutes later in Ramadan, the 9th month
+if (params.method === 'UmmAlQura') {
   params.adjustments.isha = getHijri(day).month === 9 ? 30 : 0
 }
   const times = new PrayerTimes(place, day, params)
@@ -287,6 +293,12 @@ viewButtons.forEach((button) => {
 
 showView(localStorage.getItem('dua-view') || 'list')
 
+// The shared version has no duas yet, so hide that side and its credit
+if (duaData.duas.length === 0) {
+  document.querySelector('#dhikr .switch').hidden = true
+  document.querySelector('#dua-credit').closest('li').hidden = true
+}
+
 // The search box, placed at the top of the Dua side
 
 const searchBox = make('input', '', '')
@@ -399,30 +411,8 @@ document.querySelector('.tabs a[href="#tracker"]').addEventListener('click', () 
   showTracker()
 })
 
-// Qibla: the direction of the Kaaba, in degrees clockwise from north
-const qibla = Qibla(place)
-const compass = document.querySelector('.compass')
-const qiblaHelp = document.querySelector('#qibla-help')
-
-document.querySelector('.needle').style.rotate = `${qibla}deg`
-document.querySelector('#qibla-angle').textContent = `${Math.round(qibla)}° from north`
-
-// Runs each time the phone turns
-window.addEventListener('deviceorientationabsolute', (event) => {
-  if (event.alpha === null) return // no compass on this device
-
-  const heading = 360 - event.alpha // where the top of the phone points
-  compass.style.rotate = `${-heading}deg`
-
-  // How far to turn: 0 is straight ahead, minus is left, plus is right
-  const turn = ((qibla - heading + 540) % 360) - 180
-  const facing = Math.abs(turn) < 5
-  compass.classList.toggle('facing', facing)
-
-  if (facing) qiblaHelp.textContent = 'You are facing the Qibla'
-  else if (turn < 0) qiblaHelp.textContent = 'Turn left'
-  else qiblaHelp.textContent = 'Turn right'
-})
+// Qibla: the compass itself is in compass.js
+startCompass({ qibla: Qibla(place), latitude, longitude, onPhone: Capacitor.isNativePlatform() })
 
 // Qur'an: a list of surahs, and tapping one opens it.
 
@@ -728,7 +718,6 @@ function showAlerts() {
     : 'Alerts only work in the phone app.'
 }
 
-// Clears the old alerts, then sets new ones for the next 7 days
 // Our own Android code, in AdhanPlugin.java
 const FullAdhan = registerPlugin('FullAdhan')
 
@@ -781,7 +770,6 @@ if (onPhone) {
   // A channel is a type of alert people can change in their phone's settings
   LocalNotifications.deleteChannel({ id: 'adhan' })
   LocalNotifications.deleteChannel({ id: 'adhan-sound' })
-
   // Set the next 7 days again each time the app is opened
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateAlerts()
@@ -790,6 +778,7 @@ if (onPhone) {
 
 showAlerts()
 updateAlerts()
+
 
 // Adhan sound: people can choose their own file
 const soundName = document.querySelector('#sound-name')
@@ -824,53 +813,73 @@ soundReset.addEventListener('click', async () => {
 
 showSound()
 
-// Calculation Method: Drop-down list with every method.
+// Location: asks the phone where you are, then saves it
+const placeText = document.querySelector('#place')
+placeText.textContent = saved
+  ? `Using your location: ${latitude.toFixed(2)}, ${longitude.toFixed(2)}`
+  : 'Using Dhaka'
+
+function savePosition(position) {
+  const { latitude, longitude } = position.coords
+  localStorage.setItem('place', JSON.stringify({ latitude, longitude }))
+  location.reload() // start again, so every screen uses the new place
+}
+
+function showPlaceError(error) {
+  placeText.textContent = error.code === 1 // 1 means the person said no
+    ? 'Location is not allowed. Turn it on for this app in your phone settings.'
+    : "Couldn't find your location. Check that location is on, then try again."
+}
+
+document.querySelector('#find-place').addEventListener('click', () => {
+  placeText.textContent = 'Finding you...'
+  navigator.geolocation.getCurrentPosition(savePosition, showPlaceError, { timeout: 20000 })
+})
+
+// Calculation method: a drop-down list with every method
 const methodInfo = document.querySelector('#method-info')
 const methodSelect = make('select', '', '')
-methodSelect.ariaLabel = 'Calculation Method'
+methodSelect.ariaLabel = 'Calculation method'
 
 Object.entries(methods).forEach(([id, [name]]) => {
   const option = make('option', '', name)
   option.value = id
   methodSelect.append(option)
 })
-
 methodSelect.value = localStorage.getItem('method') || 'karachi'
 document.querySelector('#method-choices').append(methodSelect)
 
 function showMethod() {
   const [fajr, , , , isha] = getPrayers()
-  const ishaRule = paramsishaInterval ? `${params.ishaInterval} minutes after sunset` : `${params.ishaAngle}° below the horizon`
-  methodInfo.textContent = `Fajr ${params.fajrAngle}°, Isha ${ishaRule}. Today: Fajr ${fajr.start}, Isha ${isha.start}.`
+  const ishaRule = params.ishaInterval ? `${params.ishaInterval} min after sunset` : `${params.ishaAngle}°`
+  methodInfo.textContent = `Fajr ${params.fajrAngle}°, Isha ${ishaRule}. Today: Fajr ${fajr.start}, Isha ${isha.start}`
 }
 
-  methodSelect.addEventListener('change', () => {
-    localStorage.setItem('method', methodSelect.value)
-    params = methods[methodSelect.value][1]()
-    setAsr(localStorage.getItem('asr')) // the new settings need your Asr choice as well.
-    showMethod()
-    showAsr()
-    updateAlerts()
-  })
+methodSelect.addEventListener('change', () => {
+  localStorage.setItem('method', methodSelect.value)
+  params = methods[methodSelect.value][1]()
+  setAsr(localStorage.getItem('asr')) // the new settings need your Asr choice too
   showMethod()
+  showAsr()
+  updateAlerts()
+})
+showMethod()
 
-  // The phone's back button: one step back inside the app.
-
-function goBack () {
-  
-  // If the screen has its own back button, press that.
+// The phone's Back button: one step back inside the app
+function goBack() {
+  // If the screen has its own Back button, press that one.
   // offsetParent is null when a button is hidden.
-  const backButtons = [...document.querySelectorAll('#settings-back, #surah-back, #dua-back')]
-  const visible = backButtons.find((button) => button.offsetParents !== null)
+  const backButtons = [...document.querySelectorAll('#setup-back, #settings-back, #surah-back, #dua-back')]
+  const visible = backButtons.find((button) => button.offsetParent !== null)
 
   if (visible) visible.click()
-    else if (document.querySelector('#today').hidden) showScreen('today')
+  else if (document.querySelector('#today').hidden) showScreen('today')
   else App.minimizeApp() // already on Today, so leave the app
 }
 
 if (onPhone) App.addListener('backButton', goBack)
 
-  // Ramadan: one button for each day of fasting
+// Ramadan: one button for each day of fasting
 const ramadanDays = document.querySelector('#ramadan-days')
 const ramadanTotal = document.querySelector('#ramadan-total')
 
@@ -947,7 +956,22 @@ startBox.addEventListener('change', () => {
 document.querySelector('#ramadan-start').append(startBox)
 
 showRamadan()
+
+// Today's fast: from the start of Fajr to the start of Maghrib, without your adhan delays
+function showFastTimes() {
+  const [fajr, , , maghrib] = getPrayers()
+  document.querySelector('#fast-times').textContent =
+    `Today: suhoor ends ${fajr.start}, iftar ${maghrib.start}`
+}
+showFastTimes()
+document.querySelector('.tabs a[href="#tracker"]').addEventListener('click', showFastTimes)
+
 // Opening the tab updates which day is today
 document.querySelector('.tabs a[href="#tracker"]').addEventListener('click', showRamadan)
 
+// Optional accounts, in Settings
 addAccount()
+
+// Help for phones that block the adhan, then the first-run setup
+addHelp(FullAdhan, onPhone)
+startSetup()

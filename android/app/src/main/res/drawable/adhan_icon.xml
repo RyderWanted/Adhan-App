@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon: a mihrab with a crescent cut out of it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FDF8EC"
+        android:fillType="evenOdd"
+        android:pathData="M36,78 V52 C36,42 47,38 54,28 C61,38 72,42 72,52 V78 Z M55.1,46.2 A11,11 0 1 0 62.9,61.8 A9,9 0 1 1 55.1,46.2 Z" />
+</vector>

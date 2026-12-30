@@ -52,6 +52,17 @@
         </div>
         <p id="qibla-angle"></p>
         <p id="qibla-help">Hold your phone flat to use the compass.</p>
+        <p id="compass-quality"></p>
+        <button type="button" id="compass-fix">Recalibrate compass</button>
+        <div id="compass-guide" hidden>
+          <strong>Recalibrate the compass</strong>
+          <ol>
+            <li>Move away from metal, magnets and speakers. Take off a magnetic case.</li>
+            <li>Move your phone in a big figure 8, about 10 times. Tilt and turn it as you go.</li>
+            <li>Watch the accuracy above. Stop when it says good and the arrow is steady.</li>
+          </ol>
+          <button type="button" id="compass-done">Done</button>
+        </div>
       </main>
       <main class="screen" id="dhikr" hidden>
         <h1>Dhikr</h1>
@@ -84,25 +95,26 @@
           </div>
       </main>
       <main class="screen" id="tracker" hidden>
-        <h1>Tracker</h1>
-          <div class="switch">
-            <button type="button" class="on" data-part="prayer-part">Prayer</button>
-            <button type="button" data-part="ramadan-part">Ramadan</button>
-          </div>
-          <div class="part" id="prayer-part">
-            <div id="track-days"></div>
-              <p id="track-total"></p>
-            <div id="track-list"></div>
-          </div>
-          <div class="part" id="ramadan-part" hidden>
-             <p id="ramadan-total"></p>
-            <div id="ramadan-days"></div>
-              <p>Tap once for fasted, twice for a day to make up, and three times to clear it. If Ramadan has 29 days, leave day 30 empty.</p>
-                <h2>First day of fasting</h2>
-            <div id="ramadan-start"></div>
-              <p>This date is an estimate. Change it if Ramadan starts on another day where you live.</p>
-          </div>
-      </main>
+<h1>Tracker</h1>
+<div class="switch">
+  <button type="button" class="on" data-part="prayer-part">Prayer</button>
+  <button type="button" data-part="ramadan-part">Ramadan</button>
+</div>
+<div class="part" id="prayer-part">
+  <div id="track-days"></div>
+  <p id="track-total"></p>
+  <div id="track-list"></div>
+</div>
+<div class="part" id="ramadan-part" hidden>
+  <p id="ramadan-total"></p>
+  <p id="fast-times"></p>
+  <div id="ramadan-days"></div>
+  <p>Tap once for fasted, twice for a day to make up, and three times to clear it. If Ramadan has 29 days, leave day 30 empty.</p>
+  <h2>First day of fasting</h2>
+  <div id="ramadan-start"></div>
+  <p>This date is an estimate. Change it if Ramadan starts on another day where you live.</p>
+</div>
+</main>
       <main class="screen" id="settings" hidden>
         <button type="button" id="settings-back">Back</button>
        <h1>Settings</h1>
@@ -113,25 +125,31 @@
         </label>
           <p id="alerts-help"></p>
           <button type="button" id="alerts-test" hidden>Test in 10 seconds</button>
-          <h2>Adhan sound</h2>
-            <p id="sound-name"></p>
-            <button type="button" id="sound-pick">Choose a sound file</button>
-            <button type="button" id="sound-reset" hidden>Use the app's own sound</button>
-          <h2>Adhan delay</h2>
+<h2>Adhan sound</h2>
+<p id="sound-name"></p>
+<button type="button" id="sound-pick">Choose a sound file</button>
+<button type="button" id="sound-reset" hidden>Use the app's own sound</button>
+        <h2>Location</h2>
+<p id="place"></p>
+<button type="button" id="find-place">Use my location</button>
+<h2>Adhan delay</h2>
           <p>How many minutes after the prayer time starts your mosque gives the adhan.</p>
           <div id="delays"></div>
-       <h2>Calculation Method</h2>
-          <div id="method-choices"></div>
-            <p id="method-info"></p>
-       <h2>Asr time</h2>
+       <h2>Calculation method</h2>
+<div id="method-choices"></div>
+<p id="method-info"></p>
+<h2>Asr time</h2>
         <div id="asr-choices"></div>
           <p id="asr-time"></p>
 
+        <h2>Feedback</h2>
+          <p>Found a problem or have an idea? <a href="https://github.com/RyderWanted/Adhan-App/issues/new" target="_blank">Tell us on GitHub</a> (needs a free account).</p>
+          <p id="version">Version 0.1.0 (test version)</p>
         <h2>Credits</h2>
           <ul class="credits">
              <li><strong>Qur'an text:</strong> QuranEnc.com, through quran-json. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">Licence: CC BY 4.0</a>. Some marks are swapped on screen to suit the font.</li>
              <li>
-              <strong>Duas:</strong>
+              <strong id="dua-credit">Duas:</strong>
                 <a href="https://opendua.org" target="_blank">OpenDua dataset v0.0.5</a>,
                   by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by
                   Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text, dataset structure

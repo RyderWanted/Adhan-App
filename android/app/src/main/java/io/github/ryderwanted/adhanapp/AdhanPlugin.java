@@ -2,6 +2,7 @@ package io.github.ryderwanted.adhanapp;
 
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -14,6 +15,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.IOException;
+import java.util.Locale;
 import org.json.JSONException;
 
 // The bridge between main.js and Android: each @PluginMethod can be called from JavaScript
@@ -99,6 +101,36 @@ public class AdhanPlugin extends Plugin {
     @PluginMethod
     public void resetSound(PluginCall call) {
         AdhanSound.reset(getContext());
+        call.resolve();
+    }
+
+    // FullAdhan.getPhone() gives the phone's brand, like { brand: 'xiaomi' }
+    @PluginMethod
+    public void getPhone(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("brand", Build.BRAND.toLowerCase(Locale.ROOT));
+        call.resolve(result);
+    }
+
+    // FullAdhan.openPage({ page }) opens this app's page in the phone's settings.
+    // 'xiaomi' is the "Other permissions" page that only Xiaomi phones have.
+    @PluginMethod
+    public void openPage(PluginCall call) {
+        String app = getContext().getPackageName();
+        if ("xiaomi".equals(call.getString("page"))) {
+            try {
+                getActivity().startActivity(new Intent("miui.intent.action.APP_PERM_EDITOR")
+                    .setClassName("com.miui.securitycenter",
+                        "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                    .putExtra("extra_pkgname", app));
+                call.resolve();
+                return;
+            } catch (ActivityNotFoundException | SecurityException error) {
+                // This phone doesn't have that page, so open the normal one below
+            }
+        }
+        getActivity().startActivity(new Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app)));
         call.resolve();
     }
 
