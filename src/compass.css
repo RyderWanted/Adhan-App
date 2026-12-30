@@ -1,22 +1,16 @@
-/* Recalibrating the compass, on the Qibla screen */
-#compass-quality.bad {
-  color: #7c2d12;
-  font-weight: bold;
-}
+/* Recalibrating the compass, on the Qibla screen. The colours are in style.css */
+#compass-quality { color: var(--soft); }
 
-#compass-fix,
-#compass-done {
-  padding: 12px 24px;
+#compass-quality.bad {
+  color: var(--warn);
+  font-weight: 600;
 }
 
 #compass-guide {
   padding: 16px;
-  border-radius: 12px;
-  background: #f1f5f3;
+  border-radius: 16px;
+  background: var(--surface);
   text-align: left;
 }
 
-#compass-guide ol {
-  padding-left: 20px;
-  line-height: 1.5;
-}
+#compass-guide ol { padding-left: 20px; }

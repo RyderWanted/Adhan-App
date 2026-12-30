@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The arch behind the prayer name, with a night sky -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="440dp"
+    android:viewportWidth="320"
+    android:viewportHeight="440">
+    <path android:pathData="M0,416 V150 C0,80 94,68 160,0 C226,68 320,80 320,150 V416 A24,24 0 0 1 296,440 H24 A24,24 0 0 1 0,416 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="160"
+                android:startY="0"
+                android:endX="160"
+                android:endY="440"
+                android:startColor="#0A1734"
+                android:endColor="#1D5A4A" />
+        </aapt:attr>
+    </path>
+</vector>

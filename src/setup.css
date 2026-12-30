@@ -1,10 +1,10 @@
-/* First-run setup, and the "Adhan not ringing?" help */
+/* First-run setup, and the "Adhan not ringing?" help. The colours are in style.css */
 #setup {
   position: fixed;
   inset: 0;
   z-index: 10;
   overflow-y: auto;
-  background: white;
+  background: var(--ground);
 }
 
 .setup-page {
@@ -12,21 +12,22 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  max-width: 600px;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 24px 20px;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
 }
 
 #setup-step {
   margin: 0;
-  color: #14532d;
-  font-weight: bold;
+  color: var(--soft);
 }
 
 #setup-title {
-  margin: 8px 0;
+  margin: 6px 0 10px;
   outline: none;
 }
+
+#setup-text { margin-bottom: 20px; }
 
 .setup-buttons {
   display: flex;
@@ -37,43 +38,25 @@
 
 .setup-buttons button {
   flex: 1;
-  padding: 16px;
-  border: 0;
-  border-radius: 12px;
-  background: #dff3e8;
-  color: #14532d;
-  font: inherit;
-  font-weight: bold;
+  min-height: 56px;
 }
 
 .setup-buttons #setup-next {
-  background: #14532d;
-  color: white;
+  background: var(--green);
+  color: var(--on-green);
 }
 
 #phone-help {
   margin: 16px 0;
   padding: 16px;
-  border-radius: 12px;
-  background: #f1f5f3;
+  border-radius: 16px;
+  background: var(--surface);
 }
 
-#phone-help summary {
-  font-weight: bold;
-}
-
-#phone-help ul {
-  padding-left: 20px;
-  line-height: 1.5;
-}
+#phone-help summary { font-weight: 600; }
+#phone-help ul { padding-left: 20px; }
 
 #phone-help button {
   display: block;
   margin-top: 12px;
-  padding: 12px 24px;
-}
-
-#sound-pick,
-#sound-reset {
-  padding: 12px 24px;
 }

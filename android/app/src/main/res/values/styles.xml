@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Behind the app: light or dark, from values and values-night -->
+        <item name="android:windowBackground">@color/ground</item>
+        <!-- The app has its own dark theme, so the phone shouldn't darken it a second time -->
+        <item name="android:forceDarkAllowed">false</item>
     </style>
 
 

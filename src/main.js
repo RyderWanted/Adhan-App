@@ -1,3 +1,5 @@
+import '@fontsource-variable/reem-kufi'
+import '@fontsource-variable/alexandria'
 import './style.css'
 import duaData from './duas.json'
 import quranData from './quran.json'
@@ -8,6 +10,10 @@ import { addAccount } from './account.js'
 import { startCompass } from './compass.js'
 import { addHelp } from './help.js'
 import { startSetup } from './setup.js'
+import { startTheme } from './theme.js'
+import { showSky } from './sky.js'
+import { showBeads } from './beads.js'
+import { addDonate } from './donate.js'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import {
         Coordinates, CalculationMethod, CalculationParameters, Madhab, PrayerTimes, Qibla
@@ -136,6 +142,20 @@ rows.forEach((row, i) => {
 getCurrentTimeInMinutes()
 setInterval(getCurrentTimeInMinutes, 1000) // Update every second
 
+// The date, and the sky in the arch. The sky only changes slowly, so once a minute is enough.
+function showToday() {
+  const now = new Date()
+  const { fajr, sunrise, asr, maghrib, isha } = new PrayerTimes(place, now, params)
+  document.querySelector('#today-date').textContent =
+    now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+  showSky({ now, fajr, sunrise, asr, maghrib, isha, moonDay: getHijri(now).day })
+}
+showToday()
+setInterval(showToday, 60000)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) showToday()
+})
+
 const tabs = document.querySelectorAll('.tabs a')
 const screens = document.querySelectorAll('.screen')
 
@@ -165,6 +185,7 @@ function showDhikr() {
   document.querySelector('.dhikr-name').textContent = dhikrs[step].name
   document.querySelector('.count').textContent = count
   document.querySelector('.goal').textContent = `of ${dhikrs[step].goal}`
+  showBeads(count, dhikrs[step].goal)
 
   // Save the numbers
   localStorage.setItem('dhikr-step', step)
@@ -971,6 +992,10 @@ document.querySelector('.tabs a[href="#tracker"]').addEventListener('click', sho
 
 // Optional accounts, in Settings
 addAccount()
+
+// Light or dark, and the donation buttons, in Settings
+startTheme()
+addDonate()
 
 // Help for phones that block the adhan, then the first-run setup
 addHelp(FullAdhan, onPhone)

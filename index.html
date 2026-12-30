@@ -3,27 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Sets the theme before anything is drawn, so a dark app never flashes white.
+      // The rest of the theme code is in src/theme.js
+      const theme = localStorage.getItem('theme')
+      const night = matchMedia('(prefers-color-scheme: dark)').matches
+      document.documentElement.dataset.theme = theme || (night ? 'dark' : 'light')
+    </script>
     <title>Adhan App</title>
   </head>
   <body>
     <div id="app">
       <main class="screen" id="today">
         <div class="top">
-          <h1>Today</h1>
-            <button type="button" id="open-settings" aria-label="Settings">⚙️</button>
+          <div>
+            <h1>Today</h1>
+            <p id="today-date"></p>
+          </div>
+          <button type="button" id="open-settings" aria-label="Settings">
+            <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+          </button>
         </div>
         <section class="countdown">
-          <p class="label">Next Prayer</p>
+          <!-- sky.js draws the sky here -->
+          <div id="sky" aria-hidden="true"></div>
+          <div class="next-prayer">
+            <p class="label">Next prayer</p>
             <h2>Dhuhr</h2>
-          <p class="time-left">in 1h 24m</p>
+            <p class="time-left">in 1h 24m</p>
+          </div>
         </section>
         <ul class="prayers">
-          <li class="prayer"><span>Fajr</span><span>5:15</span></li>
-          <li class="prayer next"><span>Dhuhr</span><span>12:00</span></li>
-          <li class="prayer"><span>Asr</span><span>15:30</span></li>
-          <li class="prayer"><span>Maghrib</span><span>18:45</span></li>
-          <li class="prayer"><span>Isha</span><span>20:00</span></li>
+          <li class="prayer"><span>Fajr</span><span class="arabic-name" lang="ar">الفجر</span><span>5:15</span></li>
+          <li class="prayer next"><span>Dhuhr</span><span class="arabic-name" lang="ar">الظهر</span><span>12:00</span></li>
+          <li class="prayer"><span>Asr</span><span class="arabic-name" lang="ar">العصر</span><span>15:30</span></li>
+          <li class="prayer"><span>Maghrib</span><span class="arabic-name" lang="ar">المغرب</span><span>18:45</span></li>
+          <li class="prayer"><span>Isha</span><span class="arabic-name" lang="ar">العشاء</span><span>20:00</span></li>
         </ul>
       </main>
       <main class="screen" id="quran" hidden>
@@ -48,7 +64,9 @@
         <h1>Qibla</h1>
         <div class="compass">
           <span class="north">N</span>
-          <div class="needle">🕋</div>
+          <div class="needle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="cube" d="M12 2l9 4v12l-9 4-9-4V6z"/><path class="band" d="M3 9.2l9 4 9-4v2.6l-9 4-9-4z"/></svg>
+          </div>
         </div>
         <p id="qibla-angle"></p>
         <p id="qibla-help">Hold your phone flat to use the compass.</p>
@@ -73,6 +91,7 @@
           <div class="part" id="counter-part">
             <p class="dhikr-name">SubhanAllah</p>
             <button class="counter" type="button">
+              <svg id="beads" viewBox="0 0 200 200" aria-hidden="true"></svg>
               <span class="count">0</span>
               <span class="goal">of 33</span>
             </button>
@@ -81,8 +100,8 @@
           <div class="part" id="dua-part" hidden>
             <div id="dua-browse">
               <div class="views">
-                <button type="button" data-view="list" aria-label="Show as list">☰</button>
-                <button type="button" data-view="grid" aria-label="Show as grid">⊞</button>
+                <button type="button" data-view="list" aria-label="Show as list"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+                <button type="button" data-view="grid" aria-label="Show as grid"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
                 </div>
                 <div id="dua-categories"></div>
                 <div id="dua-results" hidden></div>
@@ -142,6 +161,13 @@
         <div id="asr-choices"></div>
           <p id="asr-time"></p>
 
+        <h2>Appearance</h2>
+        <div id="theme-choices"></div>
+        <section id="support" hidden>
+          <h2>Support the app</h2>
+          <p>Adhan App is free, open source and has no ads. If you'd like to help with its upkeep, you can donate. It's optional, and everything in the app works the same either way.</p>
+          <div id="support-links"></div>
+        </section>
         <h2>Feedback</h2>
           <p>Found a problem or have an idea? <a href="https://github.com/RyderWanted/Adhan-App/issues/new" target="_blank">Tell us on GitHub</a> (needs a free account).</p>
           <p id="version">Version 0.1.0 (test version)</p>
@@ -160,15 +186,30 @@
                   instructions or reports are left out.
               </li>
              <li><strong>Prayer times and Qibla:</strong> Adhan by Batoul Apps (MIT)</li>
-            <li><strong>Qur'an font:</strong> Amiri Quran (SIL Open Font License)</li>
+            <li><strong>Fonts:</strong> Amiri Quran, Reem Kufi and Alexandria (SIL Open Font License)</li>
           </ul>
       </main>
       <nav class="tabs">
-        <a href="#today" class="active">Today</a>
-        <a href="#quran">Qur'an</a>
-        <a href="#qibla">Qibla</a>
-        <a href="#dhikr">Dhikr</a>
-        <a href="#tracker">Tracker</a>
+        <a href="#today" class="active">
+          <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11c0-4 4.5-4.5 7-8 2.5 3.5 7 4 7 8v10z"/><path d="M12 11v4l2.5 1.5"/></svg>
+          Today
+        </a>
+        <a href="#quran">
+          <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13"/></svg>
+          Qur'an
+        </a>
+        <a href="#qibla">
+          <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+          Qibla
+        </a>
+        <a href="#dhikr">
+          <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.800"/><circle cx="17" cy="7" r="1.800"/><circle cx="18" cy="12.5" r="1.800"/><circle cx="7" cy="7" r="1.800"/><circle cx="6" cy="12.5" r="1.800"/><circle cx="9.5" cy="16.5" r="1.800"/><circle cx="14.5" cy="16.5" r="1.800"/><path d="M12 18v4"/></svg>
+          Dhikr
+        </a>
+        <a href="#tracker">
+          <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M8.5 13.5l2.5 2.5 4.5-5"/></svg>
+          Tracker
+        </a>
       </nav>
     </div>
     <script type="module" src="/src/main.js"></script>
