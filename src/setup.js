@@ -1,8 +1,14 @@
-// First-run setup: three steps the first time the app opens.
+// First-run setup: four steps the first time the app opens.
 // It borrows the real controls from Settings, and puts them back at the end.
 import './setup.css'
 
 const steps = [
+  {
+    // First, because signing in or restoring a backup starts the app again
+    title: 'Where should we keep your progress?',
+    text: 'You can use everything without an account, and change this later in Settings.',
+    controls: ['#account'],
+  },
   {
     title: 'Where are you?',
     text: 'Prayer times and the Qibla depend on your location. It is saved only on this phone. If you skip this, the app uses Dhaka.',

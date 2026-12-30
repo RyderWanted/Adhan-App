@@ -11,6 +11,7 @@ First test version.
 - Qibla compass, with a way to recalibrate it
 - Dhikr counter
 - Prayer tracker, and a Ramadan tracker with suhoor and iftar times
+- Works without an account, with backup files you can save and restore
 - Optional account that syncs your progress between phones
 - Setup the first time you open the app
 - Help for phones that block the adhan

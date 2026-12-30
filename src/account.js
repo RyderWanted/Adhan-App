@@ -1,5 +1,5 @@
-// Optional accounts: sign in with an email, and your progress syncs between phones.
-// Without an account the app works as before, and nothing leaves the phone.
+// Where your progress is kept: on this phone only, or in an account that syncs between phones.
+// Without an account, this app doesn't send your progress anywhere.
 import { initializeApp } from 'firebase/app'
 import {
   initializeAuth, indexedDBLocalPersistence, onAuthStateChanged,
@@ -8,7 +8,8 @@ import {
 } from 'firebase/auth'
 import { getFirestore, doc, runTransaction, deleteDoc } from 'firebase/firestore/lite'
 import { firebaseConfig } from './firebase-config.js'
-import { merge, isSynced, isRecord } from './merge.js'
+import { merge, isRecord } from './merge.js'
+import { readPhone, saveBackup, readBackup, restoreBackup } from './backup.js'
 import './account.css'
 
 const app = initializeApp(firebaseConfig)
@@ -16,10 +17,6 @@ const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence }) // 
 const db = getFirestore(app)
 
 // ---------- Sync ----------
-
-function readPhone() {
-  return Object.fromEntries(Object.entries(localStorage).filter(([key]) => isSynced(key)))
-}
 
 // What this phone and the account both had after the last sync
 function readBase(uid) {
@@ -79,7 +76,7 @@ async function syncNow(checked = false) {
   return true
 }
 
-// ---------- The Account part of Settings ----------
+// ---------- The Your progress part of Settings ----------
 
 const problems = {
   'auth/invalid-credential': 'The email or password is wrong.',
@@ -93,16 +90,34 @@ const problems = {
 }
 
 function explain(error) {
-  return problems[error.code] || `Something went wrong. Check your internet, then try again. (${error.code || error.message})`
+  if (problems[error.code]) return problems[error.code]
+  if (String(error.code).startsWith('auth/')) return `Something went wrong. Check your internet, then try again. (${error.code})`
+  return `Something went wrong: ${error.message}`
 }
 
 export function addAccount() {
   const section = document.createElement('section')
   section.id = 'account'
   section.innerHTML = `
-    <h2>Account</h2>
+    <h2>Your progress</h2>
+    <div id="account-choice">
+      <label class="choice"><span>Keep it on this phone only</span><input type="radio" name="keep" value="phone"></label>
+      <label class="choice"><span>Sync it with an account</span><input type="radio" name="keep" value="account"></label>
+    </div>
+    <div id="account-phone">
+      <p>No account needed. This app doesn't send your progress anywhere. Removing the app deletes it, so save a backup file before you do that or change phones.</p>
+      <button type="button" id="account-save">Save a backup file</button>
+      <button type="button" id="account-open">Restore a backup</button>
+      <input type="file" id="account-file" aria-label="Backup file" hidden>
+      <div id="account-found" hidden>
+        <p><span id="account-about"></span> It will be added to what's on this phone. If a setting is different, the one in the backup is used.</p>
+        <button type="button" id="account-restore">Add it to this phone</button>
+        <button type="button" id="account-cancel">Cancel</button>
+      </div>
+      <p class="small">The file has your prayer and fasting records, last read, Dhikr count and settings. Your location, alerts and adhan sound are not in it. Your phone's own Google backup may also keep a copy of the app's data.</p>
+    </div>
     <form id="account-out" hidden>
-      <p>You don't need an account. With one, your progress is kept online and shows on your other phones.</p>
+      <p>Your progress is kept online and shows on your other phones.</p>
       <label>Email <input type="email" id="account-email" autocomplete="email" required></label>
       <label>Password <input type="password" id="account-password" autocomplete="current-password" required></label>
       <p class="small">An account saves your prayer and fasting records, last read, Dhikr count and settings with Google Firebase. The people who run this app could technically see them. Your location is not saved.</p>
@@ -144,6 +159,45 @@ export function addAccount() {
     }
     buttons.forEach((button) => { button.disabled = false })
   }
+
+  // Shows the part that fits the choice, or the account when someone is signed in
+  function showChoice() {
+    const signedIn = Boolean(auth.currentUser)
+    const keep = localStorage.getItem('keep') || 'phone'
+    find('choice').hidden = signedIn
+    find('in').hidden = !signedIn
+    find('phone').hidden = signedIn || keep !== 'phone'
+    find('out').hidden = signedIn || keep !== 'account'
+    section.querySelectorAll('[name=keep]').forEach((option) => { option.checked = option.value === keep })
+  }
+
+  find('choice').addEventListener('change', (event) => {
+    localStorage.setItem('keep', event.target.value)
+    say('')
+    showChoice()
+  })
+
+  find('save').addEventListener('click', () => run('', async () => (
+    await saveBackup() ? 'Backup saved. Keep the file somewhere safe.' : 'No backup was saved.'
+  )))
+
+  let found = null // the backup they chose, waiting for a yes
+  function showFound(backup) {
+    found = backup
+    find('found').hidden = !backup
+    if (backup) find('about').textContent = backup.about
+  }
+
+  find('open').addEventListener('click', () => find('file').click())
+  find('file').addEventListener('change', () => run('Reading the file...', async () => {
+    const [file] = find('file').files
+    const backup = file ? await readBackup(file) : null
+    find('file').value = '' // so the same file can be chosen again
+    showFound(backup)
+    return file && !backup ? "This isn't a backup file from this app." : ''
+  }))
+  find('restore').addEventListener('click', () => restoreBackup(found.data))
+  find('cancel').addEventListener('click', () => showFound(null))
 
   async function syncAndSay() {
     if (!auth.currentUser || paused) return
@@ -218,11 +272,12 @@ export function addAccount() {
     })
   })
 
+  showChoice()
+
   // Runs when the app opens, and each time someone signs in or out
   onAuthStateChanged(auth, (user) => {
-    find('out').hidden = Boolean(user)
-    find('in').hidden = !user
-    section.querySelectorAll('input').forEach((input) => { input.value = '' })
+    showChoice()
+    section.querySelectorAll('form input').forEach((input) => { input.value = '' })
     if (!user) return
     find('name').textContent = user.email
     syncAndSay()

@@ -1,10 +1,10 @@
-/* The Account part of Settings */
-#account label {
+/* The Your progress part of Settings */
+#account form label {
   display: block;
   margin-bottom: 12px;
 }
 
-#account input {
+#account form input {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -34,4 +34,16 @@
 #account .small {
   font-size: 14px;
   opacity: 0.8;
+}
+
+#account-found {
+  padding: 1px 16px 8px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #dff3e8;
+}
+
+/* The setup screens have their own title */
+#setup #account h2 {
+  display: none;
 }
