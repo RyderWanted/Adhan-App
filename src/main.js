@@ -3,18 +3,64 @@ import duaData from './duas.json'
 import quranData from './quran.json'
 import '@fontsource/amiri-quran'
 import { Capacitor, registerPlugin } from '@capacitor/core'
+import { App } from '@capacitor/app'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import {
-        Coordinates, CalculationMethod, Madhab, PrayerTimes, Qibla
+        Coordinates, CalculationMethod, CalculationParameters, Madhab, PrayerTimes, Qibla
     } from 'adhan'
 
+import { addAccount } from './account.js'
 
 
 
 const place = new Coordinates(23.8103, 90.4125) // Dhaka, Bangladesh
-const params = CalculationMethod.Karachi()
 
-// Asr time: uses the saved choice, or Hanafi the first time
+// Builds a method the library doesn't have, from its Fajr and Isha angles.
+// ishaMinutes is for methods that count minutes after sunset instead.
+function custom(fajr, isha, ishaMinutes = 0, maghribMinutes = 0) {
+  const made = new CalculationParameters('Other', fajr, isha, ishaMinutes)
+  made.adjustments.dhuhr = 1 // a minute after noon, like most of the library's methods
+  made.adjustments.maghrib = maghribMinutes
+  return made
+}
+
+// Every calculation method: its name, and how to make its settings
+const methods = {
+  algeria: ['Algeria (Ministry of Religious Affairs)', () => custom(18, 17)],
+  dubai: ['Dubai', CalculationMethod.Dubai],
+  egypt: ['Egypt (General Authority of Survey)', CalculationMethod.Egyptian],
+  france: ['France (UOIF)', () => custom(12, 12)],
+  germany: ['Germany', () => custom(18, 16.5)],
+  gulf: ['Gulf Region', () => custom(19.5, 0, 90)],
+  indonesia: ['Indonesia (Kemenag)', () => custom(20, 18)],
+  jordan: ['Jordan (Ministry of Awqaf)', () => custom(18, 18, 0, 5)],
+  karachi: ['Karachi (University of Islamic Sciences)', CalculationMethod.Karachi],
+  kuwait: ['Kuwait', CalculationMethod.Kuwait],
+  lisbon: ['Lisbon (Comunidade Islamica)', () => custom(18, 0, 77, 3)],
+  makkah: ['Makkah (Umm Al-Qura University)', CalculationMethod.UmmAlQura],
+  malaysia: ['Malaysia (JAKIM)', () => custom(20, 18)],
+  morocco: ['Morocco', () => custom(19, 17)],
+  mwl: ['Muslim World League', CalculationMethod.MuslimWorldLeague],
+  isna: ['North America (ISNA)', CalculationMethod.NorthAmerica],
+  qatar: ['Qatar', CalculationMethod.Qatar],
+  russia: ['Russia (Spiritual Administration of Muslims)', () => custom(16, 15)],
+  singapore: ['Singapore (MUIS)', CalculationMethod.Singapore],
+  tunisia: ['Tunisia', () => custom(18, 18)],
+  turkey: ['Turkey (Diyanet)', CalculationMethod.Turkey],
+}
+
+// Uses the saved method, or Karachi the first time
+let params = methods[localStorage.getItem('method') || 'karachi'][1]()
+
+// The Islamic date, using the Umm Al-Qura calendar: { day, month, year }
+const hijriFormat = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+  day: 'numeric', month: 'numeric', year: 'numeric',
+})
+function getHijri(date) {
+  const parts = hijriFormat.formatToParts(date)
+  const read = (type) => Number(parts.find((part) => part.type === type).value)
+  return { day: read('day'), month: read('month'), year: read('year') }
+}
 
 // Asr time: uses the saved choice, or Hanafi the first time
 function setAsr(choice) {
@@ -33,6 +79,11 @@ function toClock(date) {
 const delays = JSON.parse(localStorage.getItem('delays')) || {}
 
 function getPrayers(day = new Date()) {
+
+  // Umm Al-Qura moves Isha 30 minutes later in Ramadan, the 9th month
+  if (params.method === 'UmmAlQura') {
+  params.adjustments.isha = getHijri(day).month === 9 ? 30 : 0
+}
   const times = new PrayerTimes(place, day, params)
   return ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((name) => {
     const start = times[name.toLowerCase()]
@@ -134,14 +185,16 @@ document.querySelector('.reset').addEventListener('click', () => {
 showDhikr()
 
 // Button Functionality for switching between Dua & Dhikr
-const switchButtons = document.querySelectorAll('.switch button')
-const parts = document.querySelectorAll('.part')
+document.querySelectorAll('.switch').forEach((group) => {
+  const buttons = group.querySelectorAll('button')
+  // Only the parts on the same screen as this switch
+  const parts = group.closest('.screen').querySelectorAll('.part')
 
-switchButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    parts.forEach((part) => { 
-        part.hidden = part.id !== button.dataset.part  })
-    switchButtons.forEach((b) => b.classList.toggle('on', b === button))
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      parts.forEach((part) => { part.hidden = part.id !== button.dataset.part })
+      buttons.forEach((b) => b.classList.toggle('on', b === button))
+    })
   })
 })
 
@@ -770,3 +823,131 @@ soundReset.addEventListener('click', async () => {
 })
 
 showSound()
+
+// Calculation Method: Drop-down list with every method.
+const methodInfo = document.querySelector('#method-info')
+const methodSelect = make('select', '', '')
+methodSelect.ariaLabel = 'Calculation Method'
+
+Object.entries(methods).forEach(([id, [name]]) => {
+  const option = make('option', '', name)
+  option.value = id
+  methodSelect.append(option)
+})
+
+methodSelect.value = localStorage.getItem('method') || 'karachi'
+document.querySelector('#method-choices').append(methodSelect)
+
+function showMethod() {
+  const [fajr, , , , isha] = getPrayers()
+  const ishaRule = paramsishaInterval ? `${params.ishaInterval} minutes after sunset` : `${params.ishaAngle}° below the horizon`
+  methodInfo.textContent = `Fajr ${params.fajrAngle}°, Isha ${ishaRule}. Today: Fajr ${fajr.start}, Isha ${isha.start}.`
+}
+
+  methodSelect.addEventListener('change', () => {
+    localStorage.setItem('method', methodSelect.value)
+    params = methods[methodSelect.value][1]()
+    setAsr(localStorage.getItem('asr')) // the new settings need your Asr choice as well.
+    showMethod()
+    showAsr()
+    updateAlerts()
+  })
+  showMethod()
+
+  // The phone's back button: one step back inside the app.
+
+function goBack () {
+  
+  // If the screen has its own back button, press that.
+  // offsetParent is null when a button is hidden.
+  const backButtons = [...document.querySelectorAll('#settings-back, #surah-back, #dua-back')]
+  const visible = backButtons.find((button) => button.offsetParents !== null)
+
+  if (visible) visible.click()
+    else if (document.querySelector('#today').hidden) showScreen('today')
+  else App.minimizeApp() // already on Today, so leave the app
+}
+
+if (onPhone) App.addListener('backButton', goBack)
+
+  // Ramadan: one button for each day of fasting
+const ramadanDays = document.querySelector('#ramadan-days')
+const ramadanTotal = document.querySelector('#ramadan-total')
+
+// Finds this Ramadan or the next one. It starts looking 60 days ago,
+// so the last Ramadan stays for a month after it ends.
+function findRamadan() {
+  for (let ago = 60; ago > -330; ago--) {
+    const date = dateFor(ago)
+    const { day, month, year } = getHijri(date)
+    if (month === 9 && day === 1) return { year, start: dayKey(date) }
+  }
+}
+
+const ramadan = findRamadan()
+const ramadanKey = `ramadan-${ramadan.year}` // each year is saved on its own
+// Looks like { start: '2027-02-08', days: { 1: 'fasted', 2: 'makeup' } }
+const fasting = JSON.parse(localStorage.getItem(ramadanKey)) || { start: ramadan.start, days: {} }
+
+function saveFasting() {
+  localStorage.setItem(ramadanKey, JSON.stringify(fasting))
+  showRamadan()
+}
+
+// Day 1 is the start date, day 2 is one day later, and so on
+function fastDate(number) {
+  const [year, month, day] = fasting.start.split('-').map(Number)
+  return new Date(year, month - 1, day + number - 1)
+}
+
+const nextMark = { fasted: 'makeup', makeup: undefined } // what the next tap does
+const markNames = { fasted: 'fasted', makeup: 'to make up' }
+
+function showRamadan() {
+  const now = new Date()
+  const marks = Object.values(fasting.days)
+  const fasted = marks.filter((mark) => mark === 'fasted').length
+  const makeUp = marks.filter((mark) => mark === 'makeup').length
+  const daysLeft = Math.ceil((fastDate(1) - now) / 86400000) // milliseconds in a day
+  ramadanTotal.textContent = daysLeft > 0
+    ? `Ramadan ${ramadan.year} starts in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`
+    : `Ramadan ${ramadan.year}: ${fasted} fasted, ${makeUp} to make up`
+
+  const buttons = Array.from({ length: 30 }, (_, i) => {
+    const number = i + 1
+    const date = fastDate(number)
+    const mark = fasting.days[number]
+    const button = make('button', `fast ${mark || ''}`, '')
+    button.type = 'button'
+    button.disabled = date > now // you can't mark a day that hasn't come yet
+    button.classList.toggle('today', dayKey(date) === dayKey(now))
+    button.ariaLabel = `Day ${number}, ${markNames[mark] || 'not marked'}`
+    button.append(
+      make('strong', '', number),
+      make('span', '', date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
+    )
+    button.addEventListener('click', () => {
+      fasting.days[number] = mark ? nextMark[mark] : 'fasted'
+      saveFasting()
+    })
+    return button
+  })
+  ramadanDays.replaceChildren(...buttons)
+}
+
+const startBox = make('input', '', '')
+startBox.type = 'date'
+startBox.ariaLabel = 'First day of fasting'
+startBox.value = fasting.start
+startBox.addEventListener('change', () => {
+  if (!startBox.value) return // the date was cleared
+  fasting.start = startBox.value
+  saveFasting()
+})
+document.querySelector('#ramadan-start').append(startBox)
+
+showRamadan()
+// Opening the tab updates which day is today
+document.querySelector('.tabs a[href="#tracker"]').addEventListener('click', showRamadan)
+
+addAccount()

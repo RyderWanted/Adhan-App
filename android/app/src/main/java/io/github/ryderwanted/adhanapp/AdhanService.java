@@ -121,10 +121,15 @@ public class AdhanService extends Service {
             return true;
         });
 
-        // On silent or vibrate, or during a call, show the screen without the sound
-        boolean quiet = audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL
-            || audio.getMode() != AudioManager.MODE_NORMAL;
-        if (quiet) player.setVolume(0, 0);
+        // Do Not Disturb often puts the phone on silent too, so play the adhan anyway while it's on
+        boolean dnd = getSystemService(NotificationManager.class).getCurrentInterruptionFilter()
+            != NotificationManager.INTERRUPTION_FILTER_ALL;
+        boolean silent = audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+        boolean inCall = audio.getMode() != AudioManager.MODE_NORMAL;
+
+        // On silent without Do Not Disturb, or during a call, show the screen without the sound
+        float volume = inCall || (silent && !dnd) ? 0 : 1;
+        player.setVolume(volume, volume);
 
         try {
             player.setDataSource(this, findSound());

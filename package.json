@@ -17,9 +17,11 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/local-notifications": "^9.0.1",
     "@fontsource/amiri-quran": "^6.0.0",
-    "adhan": "^4.4.6"
+    "adhan": "^4.4.6",
+    "firebase": "^13.5.1"
   }
 }

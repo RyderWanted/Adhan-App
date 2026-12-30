@@ -85,9 +85,23 @@
       </main>
       <main class="screen" id="tracker" hidden>
         <h1>Tracker</h1>
-        <div id="track-days"></div>
-        <p id="track-total"></p>
-        <div id="track-list"></div>
+          <div class="switch">
+            <button type="button" class="on" data-part="prayer-part">Prayer</button>
+            <button type="button" data-part="ramadan-part">Ramadan</button>
+          </div>
+          <div class="part" id="prayer-part">
+            <div id="track-days"></div>
+              <p id="track-total"></p>
+            <div id="track-list"></div>
+          </div>
+          <div class="part" id="ramadan-part" hidden>
+             <p id="ramadan-total"></p>
+            <div id="ramadan-days"></div>
+              <p>Tap once for fasted, twice for a day to make up, and three times to clear it. If Ramadan has 29 days, leave day 30 empty.</p>
+                <h2>First day of fasting</h2>
+            <div id="ramadan-start"></div>
+              <p>This date is an estimate. Change it if Ramadan starts on another day where you live.</p>
+          </div>
       </main>
       <main class="screen" id="settings" hidden>
         <button type="button" id="settings-back">Back</button>
@@ -106,6 +120,9 @@
           <h2>Adhan delay</h2>
           <p>How many minutes after the prayer time starts your mosque gives the adhan.</p>
           <div id="delays"></div>
+       <h2>Calculation Method</h2>
+          <div id="method-choices"></div>
+            <p id="method-info"></p>
        <h2>Asr time</h2>
         <div id="asr-choices"></div>
           <p id="asr-time"></p>

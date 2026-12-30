@@ -32,3 +32,6 @@ keystore.properties
 src/duas.json
 
 android/app/src/main/res/raw/adhan.mp3
+
+# Only for your own phone, not for sharing
+android/app/src/debug/res/raw/adhan.mp3

@@ -482,3 +482,70 @@ html {
 #alerts-test {
   padding: 12px 24px;
 }
+
+#method-choices select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  padding: 0 12px;
+  border: 1px solid #cfe3dd;
+  border-radius: 12px;
+  background: #f1f5f3;
+  color: inherit;
+  font: inherit;
+}
+
+#prayer-part {
+  margin-top: 16px;
+}
+
+#ramadan-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.fast {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #f1f5f3;
+  color: inherit;
+  font: inherit;
+}
+
+.fast span { 
+  font-size: 12px;
+ }
+
+.fast:disabled { 
+  opacity: 0.5; 
+}
+
+.fast.today { 
+  border-color: #14532d; 
+}
+
+.fast.fasted { 
+  background: #14532d; 
+  color: white; 
+}
+
+.fast.makeup { 
+  background: #fde8c8; 
+  color: #7c2d12; 
+}
+
+#ramadan-start input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  padding: 0 12px;
+  border: 1px solid #cfe3dd;
+  border-radius: 12px;
+  background: #f1f5f3;
+  color: inherit;
+  font: inherit;
+}
