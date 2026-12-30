@@ -20,6 +20,9 @@
   --page: #fdf9ee;        /* the Qur'an page */
   --page-ink: #1d1a12;
   --page-line: #14573f;
+  --mark: var(--green);     /* links, ayah numbers, counted beads */
+  --next: var(--mint);      /* the next prayer in the list */
+  --next-ink: var(--ink);
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5.5'/%3E%3C/svg%3E");
 }
 
@@ -84,7 +87,7 @@ h2 {
 
 p { margin: 0 0 12px; }
 strong { font-weight: 600; }
-a { color: var(--green); }
+a { color: var(--mark); }
 
 :focus-visible {
   outline: 3px solid var(--brass);
@@ -177,7 +180,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 
 .tabs .active svg {
   background: var(--mint);
-  color: var(--green);
+  color: var(--mark);
 }
 
 /* The two-sided switch on Dhikr and Tracker */
@@ -285,7 +288,8 @@ input::placeholder { color: var(--soft); opacity: 1; }
 
 .prayer.next {
   border-radius: 16px;
-  background: var(--mint);
+  background: var(--next);
+  color: var(--next-ink);
   font-weight: 600;
 }
 
@@ -366,7 +370,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 }
 
 .bismillah { margin: 0; text-align: center; }
-.number { color: var(--green); }
+.number { color: var(--mark); }
 
 .banner {
   margin: 0 0 8px;
@@ -405,7 +409,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 /* Fills up from the left while you pull */
 #next-surah, #prev-surah {
   background: linear-gradient(to right, var(--pull) var(--pulled, 0%), var(--mint) var(--pulled, 0%));
-  --pull: color-mix(in srgb, var(--green) 40%, var(--mint));
+  --pull: color-mix(in srgb, var(--green) 30%, var(--mint));
   min-height: 56px;
 }
 
@@ -440,7 +444,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 }
 
 .compass.facing {
-  border-color: var(--green);
+  border-color: var(--mark);
   background: var(--mint);
 }
 
@@ -472,7 +476,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
   height: calc(50% - 56px);
   margin: 8px auto 0;
   border-radius: 2px;
-  background: var(--green);
+  background: var(--mark);
 }
 
 #qibla-angle {
@@ -526,7 +530,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
   transition: fill .15s;
 }
 
-#beads .counted { fill: var(--green); }
+#beads .counted { fill: var(--mark); }
 
 .count {
   font-size: clamp(56px, 20vw, 88px);
@@ -677,7 +681,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 #alerts-box { display: grid; }
 
 .choice input:checked:not(.delay), .track input:checked {
-  border-color: var(--green);
+  border-color: var(--mark);
   background-color: var(--green);
 }
 

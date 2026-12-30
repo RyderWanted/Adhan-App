@@ -12,6 +12,7 @@ First test version.
 - Dhikr counter with Tasbih Fatimah, and your own saved dhikrs
 - Prayer tracker, and a Ramadan tracker with suhoor and iftar times
 - Dark theme, light theme, or the same as your phone
+- Five colour themes, or your own three colours
 - A sky on the Today screen that follows the sun, and the shape of the moon at night
 - Works without an account, with backup files you can save and restore
 - Optional account that syncs your progress between phones

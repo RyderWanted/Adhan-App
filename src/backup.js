@@ -2,6 +2,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import quranData from './quran.json'
 import { merge, isSynced } from './merge.js'
+import { themes } from './colours.js'
 
 const Backup = registerPlugin('Backup') // BackupPlugin.java
 
@@ -49,6 +50,12 @@ const checks = {
   'dua-view': oneOf('list', 'grid'),
   'surah-view': oneOf('list', 'page'),
   asr: oneOf('hanafi', 'shafi'),
+  'colour-theme': oneOf('custom', ...Object.keys(themes)),
+  'custom-colours': (text) => {
+    const colours = JSON.parse(text)
+    return isObject(colours) && Object.keys(colours).length === 3
+      && ['primary', 'secondary', 'tertiary'].every((part) => /^#[0-9a-f]{6}$/.test(colours[part]))
+  },
   method: (text) => [...document.querySelectorAll('#method-choices option')].some((option) => option.value === text),
   delays: (text) => {
     const delays = JSON.parse(text)

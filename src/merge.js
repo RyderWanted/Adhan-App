@@ -5,7 +5,7 @@
 //   base:  what both had after the last sync, or null the first time
 
 // Everything that syncs. Your location and adhan alerts stay on each phone.
-const synced = /^(prayed-\d{4}-\d\d-\d\d|ramadan-\d{4}|last-read|dhikr-step|dhikr-count|dhikrs|dhikr-chosen|dua-view|surah-view|asr|method|delays)$/
+const synced = /^(prayed-\d{4}-\d\d-\d\d|ramadan-\d{4}|last-read|dhikr-step|dhikr-count|dhikrs|dhikr-chosen|dua-view|surah-view|asr|method|delays|colour-theme|custom-colours)$/
 
 export function isSynced(key) {
   return synced.test(key)

@@ -95,7 +95,7 @@
 }
 
 #saved-list small { color: var(--soft); font-weight: 350; }
-#saved-list li:has([aria-current]) { border-color: var(--green); background: var(--mint); }
+#saved-list li:has([aria-current]) { border-color: var(--mark); background: var(--mint); }
 
 #saved-list .delete {
   padding: 12px 16px;

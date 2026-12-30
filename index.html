@@ -9,7 +9,10 @@
       // The rest of the theme code is in src/theme.js
       const theme = localStorage.getItem('theme')
       const night = matchMedia('(prefers-color-scheme: dark)').matches
-      document.documentElement.dataset.theme = theme || (night ? 'dark' : 'light')
+      const shown = theme || (night ? 'dark' : 'light')
+      document.documentElement.dataset.theme = shown
+      const palettes = JSON.parse(localStorage.getItem('palettes'))
+      for (const key in palettes?.[shown]) document.documentElement.style.setProperty(key, palettes[shown][key])
     </script>
     <title>Adhan App</title>
   </head>
@@ -191,7 +194,18 @@
           <p id="asr-time"></p>
 
         <h2>Appearance</h2>
+        <button type="button" id="open-themes"><span>Theme</span><span id="theme-name"></span></button>
         <div id="theme-choices"></div>
+        <dialog class="overlay" id="theme-overlay" aria-labelledby="theme-title">
+          <div class="inside">
+            <h2 id="theme-title">Theme</h2>
+            <div id="theme-list"></div>
+            <div id="theme-custom" hidden>
+              <p>Pick three colours. The app works out the text colours, so it stays easy to read.</p>
+            </div>
+            <button type="button" class="main" id="theme-done">Done</button>
+          </div>
+        </dialog>
         <section id="support" hidden>
           <h2>Support the app</h2>
           <p>Adhan App is free, open source and has no ads. If you'd like to help with its upkeep, you can donate. It's optional, and everything in the app works the same either way.</p>
