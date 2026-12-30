@@ -2,7 +2,7 @@ import './style.css'
 import duaData from './duas.json'
 import quranData from './quran.json'
 import '@fontsource/amiri-quran'
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import {
         Coordinates, CalculationMethod, Madhab, PrayerTimes, Qibla
@@ -676,31 +676,27 @@ function showAlerts() {
 }
 
 // Clears the old alerts, then sets new ones for the next 7 days
+// Our own Android code, in AdhanPlugin.java
+const FullAdhan = registerPlugin('FullAdhan')
+
+// Clears the old adhans, then sets new ones for the next 7 days
 async function updateAlerts() {
   if (!onPhone) return
-
-  // Only the adhan alerts, numbers 1 to 35, so the test alert is left alone
+  // The old alerts, numbers 1 to 35, so you don't get two at once
   const old = Array.from({ length: 35 }, (_, i) => ({ id: i + 1 }))
   await LocalNotifications.cancel({ notifications: old })
-  if (!alertsBox.checked) return
-  const permission = await LocalNotifications.checkPermissions()
-  if (permission.display !== 'granted') return
 
-  const notifications = []
-  for (let day = 0; day < 7; day++) {
-    // dateFor counts back, so a minus number counts forward
-    getPrayers(dateFor(-day)).forEach(({ name, time, adhan }, i) => {
-      if (adhan <= new Date()) return // already passed
-      notifications.push({
-        id: day * 5 + i + 1, // every alert needs its own number
-        title: `Time for ${name}`,
-        body: `Adhan at ${time}`,
-        channelId: 'adhan',
-        schedule: { at: adhan, allowWhileIdle: true },
+  const alarms = []
+  const permission = await LocalNotifications.checkPermissions()
+  if (alertsBox.checked && permission.display === 'granted') {
+    for (let day = 0; day < 7; day++) {
+      // dateFor counts back, so a minus number counts forward
+      getPrayers(dateFor(-day)).forEach(({ name, time, adhan }) => {
+        if (adhan > new Date()) alarms.push({ name, time, at: adhan.getTime() })
       })
-    })
+    }
   }
-  await LocalNotifications.schedule({ notifications })
+  await FullAdhan.set({ alarms }) // an empty list turns them all off
 }
 
 alertsBox.addEventListener('change', async () => {
@@ -715,26 +711,14 @@ alertsBox.addEventListener('change', async () => {
 
 testButton.addEventListener('click', async () => {
   try {
-    await LocalNotifications.schedule({
-      notifications: [{
-        id: 999,
-        title: 'Test alert',
-        body: 'Adhan alerts are working',
-        channelId: 'adhan-sound',
-        schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true },
-      }],
-    })
-    // Show what the phone says about our alerts
-    const allowed = await LocalNotifications.checkPermissions()
-    const exact = await LocalNotifications.checkExactNotificationSetting()
-    const waiting = await LocalNotifications.getPending()
-    const { channels } = await LocalNotifications.listChannels()
-    alertsHelp.textContent = [
-      `Allowed: ${allowed.display}`,
-      `On time: ${exact.exact_alarm}`,
-      `Waiting: ${waiting.notifications.length}`,
-      `Channels: ${channels.map((channel) => `${channel.id} (${channel.importance})`).join(', ')}`,
-    ].join(' | ')
+    const { allowed } = await FullAdhan.check()
+    if (!allowed) {
+      alertsHelp.textContent = 'Allow full screen notifications, then come back and test again.'
+      await FullAdhan.openSettings()
+      return
+    }
+    await FullAdhan.test()
+    alertsHelp.textContent = 'Lock your phone now. The adhan starts in 10 seconds.'
   } catch (error) {
     alertsHelp.textContent = `Error: ${error.message}`
   }
@@ -742,13 +726,8 @@ testButton.addEventListener('click', async () => {
 
 if (onPhone) {
   // A channel is a type of alert people can change in their phone's settings
-  LocalNotifications.deleteChannel({ id: 'adhan' }) // the old one, without the adhan
-  LocalNotifications.createChannel({
-  id: 'adhan-sound',
-  name: 'Adhan',
-  importance: 4,
-  sound: 'adhan.mp3',
-})
+  LocalNotifications.deleteChannel({ id: 'adhan' })
+  LocalNotifications.deleteChannel({ id: 'adhan-sound' })
 
   // Set the next 7 days again each time the app is opened
   document.addEventListener('visibilitychange', () => {
@@ -758,3 +737,36 @@ if (onPhone) {
 
 showAlerts()
 updateAlerts()
+
+// Adhan sound: people can choose their own file
+const soundName = document.querySelector('#sound-name')
+const soundPick = document.querySelector('#sound-pick')
+const soundReset = document.querySelector('#sound-reset')
+
+async function showSound() {
+  soundPick.disabled = !onPhone
+  if (!onPhone) {
+    soundName.textContent = 'You can choose a sound in the phone app.'
+    return
+  }
+  const { name, builtIn } = await FullAdhan.getSound()
+  const original = builtIn ? "The app's own adhan" : "Your phone's alarm sound"
+  soundName.textContent = `Playing: ${name || original}`
+  soundReset.hidden = !name
+}
+
+soundPick.addEventListener('click', async () => {
+  try {
+    await FullAdhan.pickSound()
+    await showSound()
+  } catch (error) {
+    soundName.textContent = `Error: ${error.message}`
+  }
+})
+
+soundReset.addEventListener('click', async () => {
+  await FullAdhan.resetSound()
+  showSound()
+})
+
+showSound()
