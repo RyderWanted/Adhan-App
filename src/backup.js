@@ -39,6 +39,13 @@ const oneOf = (...choices) => (text) => choices.includes(text)
 const checks = {
   'dhikr-step': (text) => /^[0-2]$/.test(text),
   'dhikr-count': (text) => /^\d\d?$/.test(text) && Number(text) < 34,
+  dhikrs: (text) => {
+    const dhikrs = JSON.parse(text)
+    return Array.isArray(dhikrs) && dhikrs.every((dhikr) => isObject(dhikr) && isWhole(dhikr.id, Number.MAX_SAFE_INTEGER)
+      && typeof dhikr.name === 'string' && dhikr.name.trim() !== '' && dhikr.name.length <= 200
+      && isWhole(dhikr.goal, 9999) && dhikr.goal > 0 && isWhole(dhikr.count, dhikr.goal))
+  },
+  'dhikr-chosen': (text) => /^(tasbih-fatimah|\d{1,16})$/.test(text),
   'dua-view': oneOf('list', 'grid'),
   'surah-view': oneOf('list', 'page'),
   asr: oneOf('hanafi', 'shafi'),

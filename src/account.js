@@ -114,13 +114,13 @@ export function addAccount() {
         <button type="button" id="account-restore">Add it to this phone</button>
         <button type="button" id="account-cancel">Cancel</button>
       </div>
-      <p class="small">The file has your prayer and fasting records, last read, Dhikr count and settings. Your location, alerts and adhan sound are not in it. Your phone's own Google backup may also keep a copy of the app's data.</p>
+      <p class="small">The file has your prayer and fasting records, last read, saved dhikrs with their counts, and settings. Your location, alerts and adhan sound are not in it. Your phone's own Google backup may also keep a copy of the app's data.</p>
     </div>
     <form id="account-out" hidden>
       <p>Your progress is kept online and shows on your other phones.</p>
       <label>Email <input type="email" id="account-email" autocomplete="email" required></label>
       <label>Password <input type="password" id="account-password" autocomplete="current-password" required></label>
-      <p class="small">An account saves your prayer and fasting records, last read, Dhikr count and settings with Google Firebase. The people who run this app could technically see them. Your location is not saved.</p>
+      <p class="small">An account saves your prayer and fasting records, last read, saved dhikrs with their counts, and settings with Google Firebase. The people who run this app could technically see them. Your location is not saved.</p>
       <button type="submit">Sign in</button>
       <button type="button" id="account-create">Create account</button>
       <button type="button" id="account-forgot">Forgot password?</button>
@@ -246,7 +246,7 @@ export function addAccount() {
     try {
       await signOut(auth)
       Object.keys(localStorage)
-        .filter((key) => isRecord(key) || ['sync-base', 'last-read', 'dhikr-step', 'dhikr-count'].includes(key))
+        .filter((key) => isRecord(key) || ['sync-base', 'last-read', 'dhikr-step', 'dhikr-count', 'dhikrs', 'dhikr-chosen'].includes(key))
         .forEach((key) => localStorage.removeItem(key))
       location.reload()
     } finally {

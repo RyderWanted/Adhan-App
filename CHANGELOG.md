@@ -9,7 +9,7 @@ First test version.
 - Adhan delay for each prayer, to match your mosque
 - Qur'an reader that remembers where you stopped
 - Qibla compass, with a way to recalibrate it
-- Dhikr counter
+- Dhikr counter with Tasbih Fatimah, and your own saved dhikrs
 - Prayer tracker, and a Ramadan tracker with suhoor and iftar times
 - Dark theme, light theme, or the same as your phone
 - A sky on the Today screen that follows the sun, and the shape of the moon at night

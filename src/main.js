@@ -12,7 +12,8 @@ import { addHelp } from './help.js'
 import { startSetup } from './setup.js'
 import { startTheme } from './theme.js'
 import { showSky } from './sky.js'
-import { showBeads } from './beads.js'
+import './dhikr.js'
+import './dhikr.css'
 import { addDonate } from './donate.js'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import {
@@ -171,45 +172,7 @@ tabs.forEach((tab) => {
     })
 })
 
-const dhikrs = [
-  { name: 'SubhanAllah', goal: 33 },
-  { name: 'Alhamdulillah', goal: 33 },
-  { name: 'Allahu Akbar', goal: 34 },
-]
-
-// Read the saved numbers (0 the first time)
-let step = Number(localStorage.getItem('dhikr-step'))
-let count = Number(localStorage.getItem('dhikr-count'))
-
-function showDhikr() {
-  document.querySelector('.dhikr-name').textContent = dhikrs[step].name
-  document.querySelector('.count').textContent = count
-  document.querySelector('.goal').textContent = `of ${dhikrs[step].goal}`
-  showBeads(count, dhikrs[step].goal)
-
-  // Save the numbers
-  localStorage.setItem('dhikr-step', step)
-  localStorage.setItem('dhikr-count', count)
-}
-
-// Tapping the circle
-document.querySelector('.counter').addEventListener('click', () => {
-  count = count + 1
-  if (count === dhikrs[step].goal) {
-    step = (step + 1) % dhikrs.length
-    count = 0
-  }
-  showDhikr()
-})
-
-// Tapping Reset
-document.querySelector('.reset').addEventListener('click', () => {
-  step = 0
-  count = 0
-  showDhikr()
-})
-
-showDhikr()
+// The Dhikr counter is in dhikr.js
 
 // Button Functionality for switching between Dua & Dhikr
 document.querySelectorAll('.switch').forEach((group) => {
@@ -893,7 +856,10 @@ function goBack() {
   const backButtons = [...document.querySelectorAll('#setup-back, #settings-back, #surah-back, #dua-back')]
   const visible = backButtons.find((button) => button.offsetParent !== null)
 
-  if (visible) visible.click()
+  const overlay = document.querySelector('dialog[open]')
+
+  if (overlay) overlay.close()
+  else if (visible) visible.click()
   else if (document.querySelector('#today').hidden) showScreen('today')
   else App.minimizeApp() // already on Today, so leave the app
 }

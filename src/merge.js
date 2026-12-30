@@ -5,7 +5,7 @@
 //   base:  what both had after the last sync, or null the first time
 
 // Everything that syncs. Your location and adhan alerts stay on each phone.
-const synced = /^(prayed-\d{4}-\d\d-\d\d|ramadan-\d{4}|last-read|dhikr-step|dhikr-count|dua-view|surah-view|asr|method|delays)$/
+const synced = /^(prayed-\d{4}-\d\d-\d\d|ramadan-\d{4}|last-read|dhikr-step|dhikr-count|dhikrs|dhikr-chosen|dua-view|surah-view|asr|method|delays)$/
 
 export function isSynced(key) {
   return synced.test(key)
@@ -45,6 +45,15 @@ function mergeRamadan(phone, cloud, base, firstTime) {
   return JSON.stringify({ start: choose(onPhone.start, inCloud.start, before.start, firstTime), days })
 }
 
+// [{ id, name, goal, count }]: chooses for each dhikr, so ones added on two phones are all kept
+function mergeDhikrs(phone, cloud, base, firstTime) {
+  const [onPhone, inCloud, before] = [phone, cloud, base].map((text) =>
+    Object.fromEntries(JSON.parse(text || '[]').map((dhikr) => [dhikr.id, JSON.stringify(dhikr)])))
+  const ids = Object.keys({ ...inCloud, ...onPhone }).sort((one, two) => one - two) // oldest first
+  const kept = ids.map((id) => choose(onPhone[id], inCloud[id], before[id], firstTime))
+  return JSON.stringify(kept.filter(Boolean).map((text) => JSON.parse(text)))
+}
+
 export function merge(phone, cloud, base) {
   const firstTime = base === null
   const before = base || {}
@@ -56,6 +65,7 @@ export function merge(phone, cloud, base) {
       merged[key] = phone[key] ?? cloud[key]
     } else if (key.startsWith('prayed-')) merged[key] = mergePrayed(...both)
     else if (key.startsWith('ramadan-')) merged[key] = mergeRamadan(...both, firstTime)
+    else if (key === 'dhikrs') merged[key] = mergeDhikrs(...both, firstTime)
     else merged[key] = choose(...both, firstTime)
   })
   return merged

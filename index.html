@@ -89,13 +89,42 @@
             <button type="button" data-part="dua-part">Dua</button>
           </div>
           <div class="part" id="counter-part">
-            <p class="dhikr-name">SubhanAllah</p>
+            <p class="dhikr-name" dir="auto">SubhanAllah</p>
             <button class="counter" type="button">
               <svg id="beads" viewBox="0 0 200 200" aria-hidden="true"></svg>
               <span class="count">0</span>
               <span class="goal">of 33</span>
             </button>
-            <button class="reset" type="button">Reset</button>
+            <div class="dhikr-buttons">
+              <button type="button" id="open-saved" aria-label="Saved dhikrs">
+                <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button class="reset" type="button">Reset</button>
+              <button type="button" id="open-new">New</button>
+            </div>
+            <dialog class="overlay" id="saved-dhikrs" aria-labelledby="saved-title">
+              <div class="inside">
+                <h2 id="saved-title">Saved dhikrs</h2>
+                <ul id="saved-list"></ul>
+                <button type="button" id="saved-close">Close</button>
+              </div>
+            </dialog>
+            <dialog class="overlay" id="new-dhikr" aria-labelledby="new-title">
+              <form class="inside" novalidate>
+                <h2 id="new-title">New dhikr</h2>
+                <label>Dhikr
+                  <textarea id="new-dhikr-name" rows="2" maxlength="200" dir="auto"></textarea>
+                </label>
+                <label>Amount
+                  <input type="number" id="new-dhikr-goal" inputmode="numeric" min="1" max="9999">
+                </label>
+                <p id="new-dhikr-problem" role="alert"></p>
+                <div class="overlay-buttons">
+                  <button type="button" id="new-dhikr-cancel">Cancel</button>
+                  <button type="submit" class="main">Save</button>
+                </div>
+              </form>
+            </dialog>
           </div>
           <div class="part" id="dua-part" hidden>
             <div id="dua-browse">

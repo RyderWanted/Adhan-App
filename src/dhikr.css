@@ -1,0 +1,107 @@
+/* The Dhikr counter's buttons, and its two overlays */
+.dhikr-buttons {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+#open-saved { justify-self: end; padding: 12px; }
+#open-new { justify-self: start; }
+
+.dhikr-name { overflow-wrap: anywhere; }
+.dhikr-name.long { font-size: 21px; line-height: 1.5; }
+
+.overlay {
+  box-sizing: border-box;
+  width: min(100% - 32px, 460px);
+  max-height: 80vh;
+  margin: calc(32px + env(safe-area-inset-top)) auto auto; /* near the top, so the keyboard fits below */
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--ground);
+  color: var(--ink);
+  text-align: left;
+}
+
+.overlay::backdrop { background: rgb(0 0 0 / .55); }
+
+.overlay .inside { padding: 20px; }
+.overlay h2 { margin: 0 0 16px; }
+
+.overlay label {
+  display: block;
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+
+.overlay textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.overlay label input { margin-top: 6px; }
+
+#new-dhikr-problem { color: var(--warn); }
+#new-dhikr-problem:empty { display: none; }
+
+.overlay-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.overlay .main {
+  background: var(--green);
+  color: var(--on-green);
+}
+
+#saved-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+#saved-list li {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+#saved-list .pick {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  text-align: start;
+}
+
+#saved-list span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+#saved-list small { color: var(--soft); font-weight: 350; }
+#saved-list li:has([aria-current]) { border-color: var(--green); background: var(--mint); }
+
+#saved-list .delete {
+  padding: 12px 16px;
+  background: transparent;
+  color: var(--warn);
+}
+
+#saved-list .sure { background: var(--warn-back); }
+#saved-close { width: 100%; }
